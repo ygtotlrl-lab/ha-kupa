@@ -1,6 +1,6 @@
 // app/domain.js — החישוב, התקופה, הוראות הקבע והסנכרון
 import { dayAdd, dayIso, dayNoon, dayToday, netTimeout, sortCompare } from '../core/util.js';
-import { ctxEpoch, ctxStale, idEq, mergeCore, pendHas, pendMark, pushDirty,
+import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, pendHas, pendMark, pushDirty,
          schedulePush, tombInherit, tombKill } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { logAction } from '../core/backup.js';
@@ -100,10 +100,10 @@ function kStripRows(t, rows) { return rows; }
 
 // ── משיכה, מיזוג ודחיפה ──
 // כשל מחזיר «אין ראיה» — מיזוג מול מערך ריק מוחק את מה שלא הספיק לעלות.
+// בעמודים — בקשה אחת נחתכת בשקט בתקרת השורות, והמשיכה המלאה היא שמתירה להחיות שורה שלא עלתה (`full`).
 function pullTable(t) {
-  return netTimeout(S.sb.from(t).select('*')).then(function (r) {
-    if (!r || r.error || !Array.isArray(r.data)) return { ok: false, rows: [] };
-    return { ok: true, rows: r.data };
+  return _rowsPaged(function () { return S.sb.from(t).select('*'); }, kTableMeta(t).key, null).then(function (rows) {
+    return rows ? { ok: true, rows: rows } : { ok: false, rows: [] };
   }, function () { return { ok: false, rows: [] }; });
 }
 
@@ -111,7 +111,7 @@ function mergeTable(t, remote) {
   var m = kTableMeta(t);
   var merged = mergeCore(MIRROR[t] || [], remote, { key: m.key, isPending: function (k) {
     return pendHas(kPendKeyOf(t, k));
-  }, pendKey: function (k) { return kPendKeyOf(t, k); } });
+  }, pendKey: function (k) { return kPendKeyOf(t, k); }, full: true });
   MIRROR[t] = merged;
   mirrorSave(t);
   return merged;
