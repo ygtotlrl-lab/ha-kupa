@@ -1,11 +1,11 @@
 // app/screens/settings.js — מסך ההגדרות והוראות הקבע
-import { MSG_FILL_ALL, readNum } from '../../core/util.js';
+import { MSG_FILL_ALL, dayToday, readNum } from '../../core/util.js';
 import { idEq, newClientId } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
 import { dragDef, dragOrder, esc, uiNoDialog } from '../../core/ui.js';
 import { hebYearLabelFull } from '../../core/hebrew.js';
 import { EPS, METHOD_DEFAULT, MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NO_ORDERS,
-         MSG_ORDERS_TITLE, MSG_ORDER_FROM, MSG_ORDER_NEW, MSG_SETTINGS_TITLE,
+         MSG_ORDERS_TITLE, MSG_ORDER_DAY, MSG_ORDER_FROM, MSG_ORDER_NEW, MSG_SETTINGS_TITLE,
          MSG_WAY_INCOME, MSG_WAY_LABEL, MSG_WAY_NEW, MSG_WAY_TZEDAKAH,
          SRC_DEFAULT } from '../constants.js';
 import { shell, view } from '../state.js';
@@ -13,7 +13,7 @@ import { icon } from '../icons.js';
 import { gauthCardHTML } from '../../core/gauth.js';
 import { footHTML, kKill, kLive, kQ, kSortMonthKeys, kSortYears, localPut, lookupRows, money,
          monthByKey, monthTitle, monthsSorted, nextMonthOf, nowMonthKey, ordersLive, pledgeOfYear,
-         prevMonthOf, pushSoon, tabHeadHTML } from '../domain.js';
+         prevMonthOf, pushSoon, tabHeadHTML, gmOf, gmShift, gmLabel } from '../domain.js';
 
 // הוראת קבע מחויבת באשראי או בהעברה בלבד — רשימת המקורות שבהגדרות היא של התנועות ולא של ההוראות.
 var ORDER_METHODS = ['אשראי', 'העברה'];
@@ -70,31 +70,29 @@ function lookupCardHTML(kind, title, dflt) {
 }
 
 // ── הוראות קבע — עריכה פותחת גרסה ──
-// עריכת מופע חלה מהחודש והלאה: הישנה מקבלת תוקף עד החודש הקודם, ומופעים שכבר נספרו אינם משתנים.
-function orderNewVersion(o, patch, fromMonth) {
-  var m = monthByKey(fromMonth) || monthByKey(view.monthKey);
-  if (!m) { uiNoDialog('orderNewVersion', fromMonth); return null; }
-  var key = m.key;
-  var prev = prevMonthOf(m.key);
+// התוקף בחודשים לועזיים, כמו החיוב בבנק. עריכה חלה מחודש התוקף שבטופס והלאה: הישנה מקבלת תוקף עד החודש שלפניו,
+// ומופעים שכבר נספרו אינם משתנים.
+function orderNewVersion(o, patch, fromGm) {
+  if (!fromGm) { uiNoDialog('orderNewVersion', 'from'); return null; }
   var old = kLive(MIRROR.k_standing_orders).filter(function (x) {
     return idEq(x.client_id, o.client_id);
   })[0];
   // עריכה מתחילת ההוראה אינה גרסה — הישנה הייתה נשארת בלי אף חודש, והשורה מתעדכנת במקומה.
-  if (old && (!old.valid_from_heb_month || key <= old.valid_from_heb_month)) {
+  if (old && (!old.valid_from_month || fromGm <= old.valid_from_month)) {
     ['name', 'amount', 'day_of_month', 'method'].forEach(function (f) { if (patch[f] != null) old[f] = patch[f]; });
-    old.valid_from_heb_month = key;
+    old.valid_from_month = fromGm;
     old.updated_at = Date.now();
     localPut('k_standing_orders', old);
     orderDropInstancesFrom(old, '');
     return old;
   }
   if (old) {
-    old.valid_to_heb_month = prev ? prev.key : key;
+    old.valid_to_month = gmShift(fromGm, -1);
     old.active = false;
     old.updated_at = Date.now();
     localPut('k_standing_orders', old);
     // מופעי הגרסה הישנה מהחודש הזה והלאה יורדים — החדשה כותבת את שלה, ושניהם יחד היו נספרים פעמיים.
-    orderDropInstancesFrom(old, key);
+    orderDropInstancesFrom(old, fromGm);
   }
   var next = {
     client_id: newClientId(), name: patch.name != null ? patch.name : o.name,
@@ -102,50 +100,46 @@ function orderNewVersion(o, patch, fromMonth) {
     day_of_month: patch.day_of_month != null ? patch.day_of_month : o.day_of_month,
     method: patch.method != null ? patch.method : o.method,
     category: o.category, active: true,
-    valid_from_heb_month: key, valid_to_heb_month: null,
+    valid_from_month: fromGm, valid_to_month: null,
     supersedes_client_id: o.client_id, sort: o.sort == null ? null : o.sort, updated_at: Date.now(), deleted: false
   };
   localPut('k_standing_orders', next);
   return next;
 }
 
-// מופעי ההוראה מחודש נתון והלאה יורדים; '' — כולם, ובעדכון במקום הסכום נכתב מחדש במופע הבא.
-function orderDropInstancesFrom(o, fromKey) {
+// מופעי ההוראה מחודש לועזי נתון והלאה יורדים; '' — כולם, ובעדכון במקום הסכום נכתב מחדש במופע הבא.
+function orderDropInstancesFrom(o, fromGm) {
   kLive(MIRROR.k_so_instances).forEach(function (x) {
     if (!idEq(x.standing_order_client_id, o.client_id)) return;
-    if (fromKey && String(x.due_heb_month || '') < fromKey) return;
+    if (fromGm && String(x.due_month || '') < fromGm) return;
     kKill('k_so_instances', x);
   });
 }
 
-// הפסקה ולא מחיקה — ההוראה אינה נספרת מהחודש הנוכחי והלאה, והחודשים שעברו נשארים כמו שהם.
+// הפסקה ולא מחיקה — ההוראה אינה נספרת מהחודש הלועזי הנוכחי והלאה, והחודשים שעברו נשארים כמו שהם.
 // הוראה שעוד לא התחילה יורדת כולה — אין לה חודש שנספר.
 function orderStop(o) {
-  var now = nowMonthKey(), prev = prevMonthOf(now);
-  if (!o.valid_from_heb_month || o.valid_from_heb_month >= now) { kKill('k_standing_orders', o); return; }
-  o.valid_to_heb_month = prev ? prev.key : now;
+  var now = gmOf(dayToday());
+  if (!o.valid_from_month || o.valid_from_month >= now) { kKill('k_standing_orders', o); return; }
+  o.valid_to_month = gmShift(now, -1);
   o.active = false;
   o.updated_at = Date.now();
   localPut('k_standing_orders', o);
   orderDropInstancesFrom(o, now);
 }
 
-// day_of_month הוא מספר בין 1 ל-30 ולא תאריך מלא — והתווית אומרת זאת.
-// חודשי הבחירה נגזרים ואינם מוקלדים — רשימה מוקלדת נגמרת; והטווח קדימה הוא שנה.
-var ORDER_AHEAD = 13;
-
+// day_of_month הוא יום בחודש הלועזי, בין 1 ל-31 — בחודש קצר ממנו, היום האחרון שלו.
+// חודשי הבחירה — שנים עשר חודשי השנה הלועזית הנוכחית; ובעריכה גם חודש התוקף של ההוראה, כשהוא מחוץ לשנה.
 function monthOptions(extra) {
-  var seen = {}, out = [], ms = monthsSorted(true), i, k = nowMonthKey();
-  for (i = 0; i < ms.length; i++) seen[ms[i].key] = true;
-  for (i = 0; i < ORDER_AHEAD && k; i++) { seen[k] = true; var n = nextMonthOf(k); k = n ? n.key : ''; }
-  if (extra) seen[extra] = true;
-  for (i in seen) if (Object.prototype.hasOwnProperty.call(seen, i)) out.push(i);
-  return kSortMonthKeys(out);
+  var y = gmOf(dayToday()).slice(0, 4), out = [], i;
+  for (i = 1; i <= 12; i++) out.push(y + '-' + (i < 10 ? '0' : '') + i);
+  if (extra && out.indexOf(extra) < 0) out.push(extra);
+  return out.sort();
 }
 
 function orderFormHTML(o) {
   var list = ORDER_METHODS;
-  var from = (o && o.valid_from_heb_month) || nowMonthKey();
+  var from = (o && o.valid_from_month) || gmOf(dayToday());
   return '<div data-ks>' +
     '<div class="fld"><label for="o-amt">סכום</label>' +
     '<input id="o-amt" data-amt type="text" inputmode="decimal" autocomplete="off" value="' +
@@ -158,14 +152,14 @@ function orderFormHTML(o) {
       return '<option value="' + esc(x) + '"' +
              (o && o.method === x ? ' selected' : '') + '>' + esc(x) + '</option>';
     }).join('') + '</select></div>' +
-    '<div class="fld"><label for="o-day">יום בחודש</label>' +
+    '<div class="fld"><label for="o-day">' + esc(MSG_ORDER_DAY) + '</label>' +
     '<input id="o-day" type="text" inputmode="numeric" autocomplete="off" value="' +
     esc(o ? o.day_of_month : '') + '"></div>' +
     // לא רטרואקטיבית — מופעים של חודשים קודמים כבר נספרו, ושינוי בדיעבד היה מזיז חודש סגור.
     '<div class="fld"><label for="o-from">' + esc(MSG_ORDER_FROM) + '</label>' +
-    '<select id="o-from">' + monthOptions(o && o.valid_from_heb_month).map(function (k) {
-      return '<option value="' + esc(k) + '"' + (k === from ? ' selected' : '') + '>' +
-             esc(monthTitle(monthByKey(k))) + '</option>';
+    '<select id="o-from">' + monthOptions(o && o.valid_from_month).map(function (g) {
+      return '<option value="' + esc(g) + '"' + (g === from ? ' selected' : '') + '>' +
+             esc(gmLabel(g)) + '</option>';
     }).join('') + '</select></div></div>';
 }
 
@@ -176,15 +170,15 @@ function orderRead() {
   if (!a || !nm || !me || !dy || !fr) { uiNoDialog('orderRead', 'o-amt'); return null; }
   return { amount: readNum(a, null), name: nm.value.trim(),
            method: me.value, day_of_month: readNum(dy, null),
-           valid_from_heb_month: fr.value };
+           valid_from_month: fr.value };
 }
 
 function orderValid(p) {
   if (!p) return MSG_FILL_ALL;
   if (p.amount === null || p.amount <= EPS) return MSG_NEED_AMOUNT;
   if (!p.name) return MSG_NEED_DESC;
-  if (p.day_of_month === null || p.day_of_month < 1 || p.day_of_month > 30) return MSG_NEED_DAY;
-  if (!p.valid_from_heb_month) return MSG_FILL_ALL;
+  if (p.day_of_month === null || p.day_of_month < 1 || p.day_of_month > 31) return MSG_NEED_DAY;
+  if (!p.valid_from_month) return MSG_FILL_ALL;
   return '';
 }
 

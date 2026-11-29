@@ -7,7 +7,7 @@ import { logAction } from '../core/backup.js';
 import { esc, pullRender } from '../core/ui.js';
 import { bar } from '../core/chart.js';
 import { hebDate, hebMonthNames, hebToGreg, hebYearLabelFull } from '../core/hebrew.js';
-import { ARCH_FIRST, EPS, KV_TABLE, K_CAT_SELF, MSG_CLOSER, MSG_DEDUCT,
+import { ARCH_FIRST, EPS, GREG_MONTHS, KV_TABLE, K_CAT_SELF, MSG_CLOSER, MSG_DEDUCT,
          MSG_LEFT_SUM, MSG_OPENER, MSG_PART_CARRY, MSG_PART_MONTH, MSG_SUM_OTHERS,
          MSG_SUM_SELF, PUSH_TABLES, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
@@ -306,34 +306,38 @@ function instancesOfMonth(k) {
 }
 
 // הוראה נספרת גם בלי מופע שמור — המופע נכתב רק עד החודש הנוכחי, וכתיבה בניווט הייתה יוצרת שורות לעתיד.
-// הוראה שכבר יש לה מופע אינה נוספת שוב.
-function orderRowsPending(k, m) {
-  var os = ordersLive(), have = instancesOfMonth(k), out = [], i, j, o, dup;
+// החיוב לועזי: בחודש עברי נופלים החיובים של החודשים הלועזיים שתאריכם בתוכו — אחד, שניים או אף אחד.
+// הוראה שכבר יש לה מופע לאותו חודש לועזי אינה נוספת שוב.
+function orderRowsPending(k) {
+  var os = ordersLive(), have = instancesOfMonth(k), out = [], gms = gmsOfHebMonth(k), i, j, g, o, d, dup;
   for (i = 0; i < os.length; i++) {
     o = os[i];
-    if (!orderAppliesTo(o, m)) continue;
-    dup = false;
-    for (j = 0; j < have.length; j++)
-      if (idEq(have[j].standing_order_client_id, o.client_id)) { dup = true; break; }
-    if (dup) continue;
-    out.push({ client_id: o.client_id, order_id: o.client_id, type: 'tzedakah',
-               amount: +o.amount || 0, description: o.name, entry_date: soDate(k, o),
-               category: o.category, method: o.method,
-               source: 'standing', deleted: false });
+    for (g = 0; g < gms.length; g++) {
+      if (!orderAppliesTo(o, gms[g])) continue;
+      d = soDate(gms[g], o);
+      if (monthKeyOf(d) !== k) continue;
+      dup = false;
+      for (j = 0; j < have.length; j++)
+        if (idEq(have[j].standing_order_client_id, o.client_id) && String(have[j].due_month || '') === gms[g]) { dup = true; break; }
+      if (dup) continue;
+      out.push({ client_id: o.client_id + ':' + gms[g], order_id: o.client_id, type: 'tzedakah',
+                 amount: +o.amount || 0, description: o.name, entry_date: d,
+                 category: o.category, method: o.method,
+                 source: 'standing', deleted: false });
+    }
   }
   return out;
 }
 
 function instanceRows(k) {
-  var m = monthByKey(k);
   return instancesOfMonth(k).map(function (r) {
     var o2 = orderById(r.standing_order_client_id);
     return { client_id: r.client_id, order_id: o2 ? o2.client_id : '', type: 'tzedakah',
              amount: +r.amount || 0,
-             description: o2 ? o2.name : '', entry_date: soDate(k, o2),
+             description: o2 ? o2.name : '', entry_date: soDate(r.due_month, o2),
              category: o2 ? o2.category : '', method: o2 ? o2.method : '',
              source: 'standing', deleted: false };
-  }).concat(m ? orderRowsPending(k, m) : []);
+  }).concat(orderRowsPending(k));
 }
 
 function monthRows(k) { return entriesOfMonth(k).concat(instanceRows(k)); }
@@ -377,49 +381,69 @@ function orderById(id) {
   return null;
 }
 
-// גרסה שנפתחה בעריכת מופע מקבלת «תוקף עד» החודש הקודם, והחדשה מתחילה מהחודש הנוכחי — מופעים קודמים אינם משתנים.
-function orderAppliesTo(o, m) {
-  var key = m.key;
-  if (o.valid_from_heb_month && key < o.valid_from_heb_month) return false;
-  if (o.valid_to_heb_month && key > o.valid_to_heb_month) return false;
+// ── החודש הלועזי של הוראת הקבע ──
+// «YYYY-MM» — ההשוואה לקסיקוגרפית, כמו במפתח העברי.
+function gmOf(iso) { return String(iso || '').slice(0, 7); }
+
+function gmShift(gm, n) {
+  var y = +String(gm).slice(0, 4), m = +String(gm).slice(5, 7) - 1 + n;
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  return y + '-' + kPad2(m + 1);
+}
+
+function gmDays(gm) { return new Date(Date.UTC(+String(gm).slice(0, 4), +String(gm).slice(5, 7), 0)).getUTCDate(); }
+
+function gmLabel(gm) { return GREG_MONTHS[+String(gm).slice(5, 7) - 1] + ' ' + String(gm).slice(0, 4); }
+
+// החודשים הלועזיים שנוגעים בחודש העברי — מראש החודש ועד יומו האחרון; שניים לכל היותר.
+function gmsOfHebMonth(k) {
+  var s = monthStart(k), n = nextMonthOf(k), e = n ? dayAdd(n.start, -1) : '';
+  if (!s || !e) return [];
+  return gmOf(s) === gmOf(e) ? [gmOf(s)] : [gmOf(s), gmOf(e)];
+}
+
+// התוקף — חודשים לועזיים (valid_from_month · valid_to_month); עריכה מחודש מאוחר פותחת גרסה, והישנה נגמרת בחודש שלפניו.
+function orderAppliesTo(o, gm) {
+  if (!gm) return false;
+  if (o.valid_from_month && gm < o.valid_from_month) return false;
+  if (o.valid_to_month && gm > o.valid_to_month) return false;
   return true;
 }
 
-// day_of_month הוא יום עברי, וראש החודש בא מהמנוע.
-function soDate(monthKey, o) {
-  var s = monthStart(monthKey);
-  if (!s) return '';
-  return o ? dayAdd(s, Math.max(1, +o.day_of_month || 1) - 1) : s;
+// day_of_month — יום בחודש הלועזי; בחודש קצר ממנו — היום האחרון של החודש.
+function soDate(gm, o) {
+  if (!gm) return '';
+  var d = Math.min(gmDays(gm), Math.max(1, +(o && o.day_of_month) || 1));
+  return gm + '-' + kPad2(d);
 }
 
-// פעם אחת לכל צמד הוראה וחודש — ריצה שנייה אינה משנה דבר.
-// המזהה נגזר מהצמד — שני מכשירים שעולים יחד כותבים את אותה שורה ולא שתיים.
-function soEnsureInstances(monthKey) {
-  var m = monthByKey(monthKey);
-  if (!m) return [];
-  var made = [], os = ordersLive(), i, o, has;
+// פעם אחת לכל צמד הוראה וחודש לועזי — ריצה שנייה אינה משנה דבר.
+// המזהה נגזר מהצמד — שני מכשירים שעולים יחד כותבים את אותה שורה ולא שתיים; החודש העברי — של תאריך החיוב.
+function soEnsureInstances(gm) {
+  var made = [], os = ordersLive(), have = kLive(MIRROR.k_so_instances), i, o, d, k, has;
   for (i = 0; i < os.length; i++) {
     o = os[i];
-    if (!orderAppliesTo(o, m)) continue;
-    has = instancesOfMonth(monthKey).some(function (x) {
-      return idEq(x.standing_order_client_id, o.client_id);
+    if (!orderAppliesTo(o, gm)) continue;
+    d = soDate(gm, o); k = monthKeyOf(d);
+    if (!k || k < ARCH_FIRST) continue;
+    has = have.some(function (x) {
+      return idEq(x.standing_order_client_id, o.client_id) && String(x.due_month || '') === gm;
     });
     if (has) continue;
-    made.push({ client_id: o.client_id + ':' + monthKey, standing_order_client_id: o.client_id,
-                due_heb_month: monthKey, amount: +o.amount || 0,
+    made.push({ client_id: o.client_id + ':' + gm, standing_order_client_id: o.client_id,
+                due_month: gm, due_heb_month: k, amount: +o.amount || 0,
                 updated_at: Date.now(), deleted: false });
   }
   return made;
 }
 
 // הכתיבה נגזרת מהשעון ולא מהחודש שמוצג — ניווט שכותב מופעים יוצר שורות שאיש לא ביקש.
-// חודש עבר שהמכשיר לא עלה בו מקבל מופעים למפרע; העתיד נגזר בתצוגה ואינו נכתב.
+// מהחודש הלועזי של ראש ARCH_FIRST ועד החודש הלועזי של היום; חודש עבר שהמכשיר לא עלה בו מקבל מופעים למפרע.
 function soEnsureThroughNow() {
-  var now = nowMonthKey(), k = ARCH_FIRST, made = [], n, guard = 0;
-  while (now && k && k <= now && guard++ < 650) {
-    made = made.concat(soEnsureInstances(k));
-    n = nextMonthOf(k);
-    k = n ? n.key : '';
+  var g = gmOf(monthStart(ARCH_FIRST)), now = gmOf(dayToday()), made = [], guard = 0;
+  while (g && now && g <= now && guard++ < 650) {
+    made = made.concat(soEnsureInstances(g));
+    g = gmShift(g, 1);
   }
   return made;
 }
@@ -592,5 +616,5 @@ export { assetIcon, chainOf, compCardHTML, compPct,
          kSortMonthKeys, kSortPledges, kSortYears, kStripRows, kSyncNow, kSyncPull,
          kTableMeta, localPut, lookupRows, money, monthByKey, monthGreg, monthKeyOf,
          monthRows, monthTitle, monthsSorted, nextMonthOf, nowMonthKey, orderById,
-         ordersLive, pledgeOfYear, prevMonthOf, pushSoon, signed, soEnsureThroughNow,
+         ordersLive, pledgeOfYear, prevMonthOf, pushSoon, signed, soEnsureThroughNow, gmOf, gmShift, gmLabel,
          splitHTML, kTzedakah, tabHeadHTML };

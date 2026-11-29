@@ -344,7 +344,7 @@ var DOM_ACTIONS = {
       localPut('k_standing_orders', {
         client_id: newClientId(), name: p.name, amount: p.amount,
         day_of_month: p.day_of_month, method: p.method, category: CAT_LIST[0],
-        active: true, valid_from_heb_month: p.valid_from_heb_month, valid_to_heb_month: null,
+        active: true, valid_from_month: p.valid_from_month, valid_to_month: null,
         supersedes_client_id: null, updated_at: Date.now(), deleted: false
       });
       soWriteNow();
@@ -386,7 +386,7 @@ var DOM_ACTIONS = {
     if (bad) { toast(bad, 4000, 'bad'); return; }
     return runSave(function () {
       // מחודש התוקף שבטופס — ולא מהחודש שמוצג במסך הבית
-      orderNewVersion(o, p, p.valid_from_heb_month);
+      orderNewVersion(o, p, p.valid_from_month);
       soWriteNow();
       pushSoon();
       closeModal();
