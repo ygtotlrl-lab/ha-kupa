@@ -135,6 +135,9 @@ var PL_CFG = {
   table:  function () { return KV_TABLE; },
 };
 
+// עמודות שירדו מהמסד — התוקף העברי של הוראת הקבע עבר לחודשים לועזיים (valid_from_month · valid_to_month).
+var DROPPED_COLS = { k_standing_orders: ['valid_from_heb_month', 'valid_to_heb_month'] };
+
 var PUSH_CFG = {
   tables: PUSH_TABLES,
   chunk:  500,
@@ -142,7 +145,9 @@ var PUSH_CFG = {
   rows:   function (t) { return MIRROR[t] || []; },
   key:    function (t, row) { return kPendKey(t, row); },
   send:   function (t, rows) {
-    var m = kTableMeta(t);
+    var m = kTableMeta(t), drop = DROPPED_COLS[t];
+    // עמודה שירדה מהמסד עדיין יושבת ברשומות שבמראה המקומית — נשמטת כאן, אחרת הדחיפה כולה נכשלת על «עמודה לא קיימת».
+    if (drop) rows = rows.map(function (r) { var o = Object.assign({}, r); drop.forEach(function (c) { delete o[c]; }); return o; });
     return netTimeout(S.sb.from(t).upsert(rows, { onConflict: m.key }));
   },
   run:    function () { kSyncNow(); },
@@ -344,7 +349,7 @@ var DOM_ACTIONS = {
       localPut('k_standing_orders', {
         client_id: newClientId(), name: p.name, amount: p.amount,
         day_of_month: p.day_of_month, method: p.method, category: CAT_LIST[0],
-        active: true, valid_from_heb_month: p.valid_from_heb_month, valid_to_heb_month: null,
+        active: true, valid_from_month: p.valid_from_month, valid_to_month: null,
         supersedes_client_id: null, updated_at: Date.now(), deleted: false
       });
       soWriteNow();
@@ -386,7 +391,7 @@ var DOM_ACTIONS = {
     if (bad) { toast(bad, 4000, 'bad'); return; }
     return runSave(function () {
       // מחודש התוקף שבטופס — ולא מהחודש שמוצג במסך הבית
-      orderNewVersion(o, p, p.valid_from_heb_month);
+      orderNewVersion(o, p, p.valid_from_month);
       soWriteNow();
       pushSoon();
       closeModal();

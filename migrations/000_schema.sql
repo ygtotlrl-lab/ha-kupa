@@ -66,6 +66,7 @@ create table if not exists public.k_settings (
 create table if not exists public.k_so_instances (
   client_id text not null,
   standing_order_client_id text not null,
+  due_month text,
   due_heb_month text not null,
   amount numeric not null,
   created_at timestamp with time zone default now(),
@@ -74,6 +75,7 @@ create table if not exists public.k_so_instances (
   deleted_at timestamp with time zone,
   deleted_by text,
   constraint k_so_instances_pkey PRIMARY KEY (client_id),
+  constraint k_so_instances_due_month_check CHECK (((due_month IS NULL) OR (due_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
   constraint k_so_instances_due_heb_month_check CHECK ((due_heb_month ~ '^[0-9]{4}-(0[1-9]|1[0-3])$'::text))
 );
 
@@ -85,8 +87,8 @@ create table if not exists public.k_standing_orders (
   method text,
   category text,
   active boolean default true,
-  valid_from_heb_month text,
-  valid_to_heb_month text,
+  valid_from_month text,
+  valid_to_month text,
   supersedes_client_id text,
   created_at timestamp with time zone default now(),
   updated_at bigint not null,
@@ -95,8 +97,8 @@ create table if not exists public.k_standing_orders (
   deleted_by text,
   sort integer,
   constraint k_standing_orders_pkey PRIMARY KEY (client_id),
-  constraint k_standing_orders_valid_from_heb_month_check CHECK (((valid_from_heb_month IS NULL) OR (valid_from_heb_month ~ '^[0-9]{4}-(0[1-9]|1[0-3])$'::text))),
-  constraint k_standing_orders_valid_to_heb_month_check CHECK (((valid_to_heb_month IS NULL) OR (valid_to_heb_month ~ '^[0-9]{4}-(0[1-9]|1[0-3])$'::text))),
+  constraint k_standing_orders_valid_from_month_check CHECK (((valid_from_month IS NULL) OR (valid_from_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
+  constraint k_standing_orders_valid_to_month_check CHECK (((valid_to_month IS NULL) OR (valid_to_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
   constraint k_standing_orders_amount_check CHECK ((amount > (0)::numeric)),
   constraint k_standing_orders_day_check CHECK (((day_of_month >= 1) AND (day_of_month <= 31))),
   constraint k_standing_orders_name_req CHECK ((COALESCE(deleted, false) OR (name <> ''::text)))
