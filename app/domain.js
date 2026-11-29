@@ -111,7 +111,7 @@ function mergeTable(t, remote) {
   var m = kTableMeta(t);
   var merged = mergeCore(MIRROR[t] || [], remote, { key: m.key, isPending: function (k) {
     return pendHas(kPendKeyOf(t, k));
-  } });
+  }, pendKey: function (k) { return kPendKeyOf(t, k); } });
   MIRROR[t] = merged;
   mirrorSave(t);
   return merged;
