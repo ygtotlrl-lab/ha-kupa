@@ -400,7 +400,10 @@ main > .foot{margin-top:auto}
   /* הסרגל בראש המסך — שם האפליקציה · הלשוניות · «הוספה» */
   .tabbar{inset-block-start:0;inset-block-end:auto;height:76px;padding:0;border-radius:0;
     border-bottom:1px solid var(--card-line)}
-  .tabbar .in{max-width:1480px;margin:0 auto;padding-inline:var(--sp-6);align-items:center;justify-content:space-between}
+  /* שלוש עמודות — השם · הלשוניות · «הוספה»: הלשוניות במרכז המסך, ורוחב הכפתור אינו מזיז אותן */
+  .tabbar .in{max-width:1480px;margin:0 auto;padding-inline:var(--sp-6);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .tb-brand{justify-self:start}
+  .tb-add{justify-self:end}
   .tb-brand{display:block;font-size:var(--fs-5);font-weight:700;color:var(--purple-6)}
   .tb-tabs{width:auto;gap:var(--sp-3)}
   .tab-fab-slot{display:none}
