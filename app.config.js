@@ -6,7 +6,7 @@ self.APP = Object.freeze({
   shortName: 'הקופה',
   description: 'מעקב חומש ופלעדזש — צדקה, הכנסות והוראות קבע.',
   prefix: 'k_',
-  colors: { theme: '#9C7FD0', background: '#F6F2FA' },
+  colors: { theme: '#7C5CB0', background: '#F6F2FA' },
   // דף האופליין של ה-service worker — הכהה לפי אסימוני הערכה הכהה של האפליקציה
   offline: { light: { bg: '#F6F2FA', ink: '#352B3F' }, dark: { bg: '#1B1420', ink: '#EFE8F5' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
@@ -22,11 +22,9 @@ self.APP = Object.freeze({
     url: 'https://ygtotlrl-lab.github.io/ha-kupa/',
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'הקופה לא הצליחה להתחבר.',
-    // צבע כפתור הניסיון החוזר בדף האופליין של המעטפת
-    accent: '#9c7fd0',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 26,
-    versionName: '4.0',
+    versionCode: 27,
+    versionName: '4.1',
     launcherBg: { kind: 'solid', color: '#7C5CB0' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: {},

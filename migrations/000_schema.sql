@@ -75,7 +75,7 @@ create table if not exists public.k_so_instances (
   deleted_at timestamp with time zone,
   deleted_by text,
   constraint k_so_instances_pkey PRIMARY KEY (client_id),
-  constraint k_so_instances_due_month_check CHECK (((due_month IS NULL) OR (due_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
+  constraint k_so_instances_due_month_check CHECK ((COALESCE(deleted, false) OR (due_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
   constraint k_so_instances_due_heb_month_check CHECK ((due_heb_month ~ '^[0-9]{4}-(0[1-9]|1[0-3])$'::text))
 );
 

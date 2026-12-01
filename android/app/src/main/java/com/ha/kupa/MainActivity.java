@@ -54,7 +54,7 @@ public class MainActivity extends ShellActivity {
     protected String offlineLine() { return "הקופה לא הצליחה להתחבר."; }
 
     @Override
-    protected String accentColor() { return "#9c7fd0"; }
+    protected String accentColor() { return "#7C5CB0"; }
 
     // ── התראות (FCM) ──
     // הדף שואל את המעטפת על האסימון (op: token), ובלחיצה על «הפעלה» — גם על ההרשאה (op: enable, אנדרואיד 13+);
