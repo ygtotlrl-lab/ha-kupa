@@ -495,4 +495,6 @@ main > .foot{margin-top:auto}
 /* שדה סכום (data-amt, בליבה) — הריווח ל-₪ שבקצה השדה גובר על ריווח השדות של האפליקציה */
 input[data-amt]{padding-inline-end:2.2em}
 /* הכותרות — Frank Ruhl Libre (שם המסך, כותרות הכרטיסים והחלונות), והגוף — Heebo; כלל אחד, כמו בשאר האפליקציות */
-.mname,.card > h2,.sheet-hd h3,.fhd h2,.ttl,.cs-title{font-family:"Frank Ruhl Libre",serif}
+.mname,.card > h2,.st-sec,.sheet-hd h3,.fhd h2,.ttl,.cs-title{font-family:"Frank Ruhl Libre",serif}
+/* בתוך כותרת — מונים וסכומים בגופן הגוף */
+.card > h2 .st,.card > h2 .ltr{font-family:Heebo,sans-serif}
