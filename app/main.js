@@ -1,16 +1,15 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
 import { MSG_DELETE, MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
          netTimeout } from '../core/util.js';
-import { eraKeys, idEq, newClientId, pendAlertDismiss, pendCount, runSave, sbWatch } from '../core/sync.js';
+import { eraKeys, idEq, newClientId, pendCount, runSave, sbWatch } from '../core/sync.js';
 
 import { lsOpen } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
 import { logAwait } from '../core/backup.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { actWire, ask, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel,
-         dragDown, dragMove, dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal,
-         shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
+import { actWire, alertClose, ask, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove,
+         dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
 import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME,
          MSG_ADD_TZEDAKAH, MSG_EDIT, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
@@ -283,8 +282,7 @@ var DOM_ACTIONS = {
   'ask-yes': function () { closeAsk(true); },
   'ask-no':  function () { closeAsk(false); },
   'modal-close': function () { modalDismiss(); },
-  'ls-alert-close':      function () { var el = document.getElementById('ls-alert'); if (el) el.remove(); },
-  'pend-alert-ok':       function () { pendAlertDismiss(); },
+  'alert-close':         function (el) { alertClose(el); },
   // לחיצה על תנועה פותחת עורך ולא מוחקת — מסלול שמחיקתו היא הלחיצה היחידה מוחק על טעות.
   // העורך מציג כל שדה שהרישום קובע — שדה שאינו בעורך אינו נראה בשום מקום, ותיקונו היה מחיקה ורישום מחדש.
   'entry-menu': function (el) {
