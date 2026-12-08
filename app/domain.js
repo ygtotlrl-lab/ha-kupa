@@ -3,7 +3,7 @@ import { dayAdd, dayIso, dayNoon, dayToday, netTimeout, sortCompare } from '../c
 import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, pendHas, pendMark, pushDirty,
          schedulePush, tombInherit, tombKill } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
-import { logAction } from '../core/backup.js';
+import { logAction } from '../core/log.js';
 import { esc, pullRender } from '../core/ui.js';
 import { bar } from '../core/chart.js';
 import { hebDate, hebMonthNames, hebToGreg, hebYearLabelFull } from '../core/hebrew.js';
