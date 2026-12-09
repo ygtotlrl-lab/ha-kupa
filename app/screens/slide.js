@@ -117,22 +117,44 @@ function sensoryFire() {
 // הפטל (--rasp ו---rasp-ink) אינו ברשימה — הם שמורים לשני מקומות, וצבע שמופיע בכל מקום מפסיק להיות סימן.
 var CONF_COLORS = ['--purple-3', '--peach-2', '--purple-6', '--bg', '--purple-5'];
 
+// התפרצות ואז שקיעה: כל פתית נורה ממרכז המסך החוצה (רגע קצר, בהאטה), ומשם שוקע לאט עד התחתית —
+// מתנדנד לצדדים ומתהפך כמו פתית נייר, כל אחד בקצב משלו; בתחתית הוא דוהה, והמיכל יורד אחרי האחרון.
+// התנועה ב-Web Animations (element.animate) ולא בסגנון מוטבע.
+var CONF_N = 120, CONF_BURST = 0.14;
 function confetti() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var box = document.createElement('div');
   box.className = 'conf';
-  // המיקום האקראי נכתב למשתני CSS ולא לסגנון מוטבע.
-  var i, e;
-  for (i = 0; i < 120; i++) {
-    e = document.createElement('i');
-    // הפתיתים מרוכזים סביב אמצע המסך — פיזור אחיד נראה כרעש.
-    e.style.setProperty('--cf-x', Math.round(50 + (Math.random() - 0.5) * 96) + '%');
-    e.style.setProperty('--cf-y', Math.round(50 + (Math.random() - 0.5) * 92) + '%');
+  document.body.appendChild(box);
+  var W = window.innerWidth, H = window.innerHeight, x0 = W / 2, y0 = H * 0.45, last = 0;
+  for (var i = 0; i < CONF_N; i++) {
+    var e = document.createElement('i');
     e.style.setProperty('--cf-c', 'var(' + CONF_COLORS[i % CONF_COLORS.length] + ')');
     box.appendChild(e);
+    var ang = Math.random() * Math.PI * 2, pow = 0.25 + Math.random() * 0.75;
+    var bx = Math.cos(ang) * pow * W * 0.48, by = Math.sin(ang) * pow * H * 0.38 - H * 0.08;
+    var fall = H - (y0 + by) + 30, sw = 14 + Math.random() * 26, side = Math.random() < 0.5 ? -1 : 1;
+    var r0 = Math.random() * 360, spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540);
+    var dur = 3800 + Math.random() * 2600, delay = Math.random() * 90;
+    var at = function (k, dx, dy, flip, op) {
+      return { offset: k, opacity: op, transform: 'translate(' + (bx + dx).toFixed(1) + 'px,' + (by + dy).toFixed(1) + 'px) rotate(' +
+        (r0 + spin * k).toFixed(0) + 'deg) scaleY(' + flip + ')' };
+    };
+    var kf = [
+      { offset: 0, opacity: 1, transform: 'translate(0,0) rotate(' + r0.toFixed(0) + 'deg) scale(.4)', easing: 'cubic-bezier(.15,.75,.3,1)' },
+      at(CONF_BURST, 0, 0, 1, 1),
+      at(0.35, side * sw, fall * 0.22, 0.25, 1),
+      at(0.55, -side * sw, fall * 0.46, 1, 1),
+      at(0.75, side * sw, fall * 0.7, 0.3, 1),
+      at(0.92, -side * sw * 0.6, fall * 0.92, 1, 1),
+      at(1, 0, fall, 0.5, 0)
+    ];
+    e.style.setProperty('--cf-x', x0 + 'px');
+    e.style.setProperty('--cf-y', y0 + 'px');
+    e.animate(kf, { duration: dur, delay: delay, easing: 'linear', fill: 'forwards' });
+    last = Math.max(last, dur + delay);
   }
-  document.body.appendChild(box);
-  setTimeout(function () { box.remove(); }, 1600);
+  setTimeout(function () { box.remove(); }, last + 100);
 }
 
 function coinSwallow() {

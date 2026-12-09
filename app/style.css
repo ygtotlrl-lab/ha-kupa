@@ -335,9 +335,9 @@ main > .foot{margin-top:auto}
 .done .line1{font-size:var(--fs-6);font-weight:500;color:var(--purple-5)}
 .done .line2{font-size:var(--fs-4);color:var(--text-2);margin-top:var(--sp-5)}
 .done-back{margin-top:var(--sp-5)}
-/* הקונפטי ממורכז סביב אמצע המסך — פס עליון נראה כמשהו שנשפך מהקצה. */
+/* הקונפטי מתפרץ מאמצע המסך — פס עליון נראה כמשהו שנשפך מהקצה — ושוקע לאט עד התחתית (slide.js, confetti). */
 .conf{position:fixed;inset:0;z-index:var(--z-7);pointer-events:none}
-.conf i{--cf-x:50%;--cf-y:50%;--cf-c:var(--purple-3);position:absolute;left:var(--cf-x);top:var(--cf-y);background:var(--cf-c);width:8px;height:8px;border-radius:var(--r-1)}
+.conf i{--cf-x:50%;--cf-y:50%;--cf-c:var(--purple-3);position:absolute;left:var(--cf-x);top:var(--cf-y);background:var(--cf-c);width:8px;height:11px;margin:-5px 0 0 -4px;border-radius:var(--r-1);will-change:transform,opacity}
 /* תנועת הקונפטי נכתבת מ-JS לכל חלקיק, ואפס בסולם המשך אינו מבטל אותה — לכן הוא יורד כולו. */
 @media (prefers-reduced-motion:reduce){
   .conf{display:none}
