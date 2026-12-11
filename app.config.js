@@ -23,8 +23,8 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'הקופה לא הצליחה להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 37,
-    versionName: '4.3',
+    versionCode: 38,
+    versionName: '4.4',
     launcherBg: { kind: 'solid', color: '#7C5CB0' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
@@ -32,7 +32,7 @@ self.APP = Object.freeze({
     // ההתראות — FCM במעטפת; google-services.json שב-android/app — של האפליקציה הזו בלבד
     push: true,
     // הכניסה עם Google במעטפת — לקוח ה-Web של פרויקט Google (הקהל של אסימון הזהות); ריק — אין כניסה עם Google
-    google: '1083124359240-4umlnm6fic0locuq2tm8m4q6udmbrgdv.apps.googleusercontent.com',
+    google: '859113330291-4otdkhr9gqd2eur7i0rm4q86lpsstrno.apps.googleusercontent.com',
     // גשר השיתוף (FileProvider ו-androidx) וגשר ההדפסה — בכל האפליקציות, אחידים
     share: { chooser: 'שיתוף הקובץ', print: true }
   },

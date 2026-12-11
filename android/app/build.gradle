@@ -13,8 +13,8 @@ android {
         applicationId "com.ha.kupa"
         minSdk 21
         targetSdk 34
-        versionCode 37
-        versionName "4.3"
+        versionCode 38
+        versionName "4.4"
     }
 
     buildTypes {
