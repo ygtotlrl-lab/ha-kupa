@@ -23,8 +23,8 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'הקופה לא הצליחה להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 35,
-    versionName: '4.1',
+    versionCode: 36,
+    versionName: '4.2',
     launcherBg: { kind: 'solid', color: '#7C5CB0' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: {},
