@@ -179,22 +179,22 @@ grant execute on function public.k_so_instances_notify() to service_role;
 
 -- revoke לפני grant — GRANT מוסיף ואינו מחליף, וטבלה חדשה ב-Supabase נולדת עם DELETE ו-TRUNCATE ל-anon.
 revoke all on table public.k_entries from anon, authenticated;
-grant select, insert, update on table public.k_entries to anon, authenticated;
+grant select, insert, update on table public.k_entries to authenticated;
 grant all on table public.k_entries to service_role;
 revoke all on table public.k_lookups from anon, authenticated;
-grant select, insert, update on table public.k_lookups to anon, authenticated;
+grant select, insert, update on table public.k_lookups to authenticated;
 grant all on table public.k_lookups to service_role;
 revoke all on table public.k_pledges from anon, authenticated;
-grant select, insert, update on table public.k_pledges to anon, authenticated;
+grant select, insert, update on table public.k_pledges to authenticated;
 grant all on table public.k_pledges to service_role;
 revoke all on table public.k_settings from anon, authenticated;
-grant select, insert, update on table public.k_settings to anon, authenticated;
+grant select, insert, update on table public.k_settings to authenticated;
 grant all on table public.k_settings to service_role;
 revoke all on table public.k_so_instances from anon, authenticated;
-grant select, insert, update on table public.k_so_instances to anon, authenticated;
+grant select, insert, update on table public.k_so_instances to authenticated;
 grant all on table public.k_so_instances to service_role;
 revoke all on table public.k_standing_orders from anon, authenticated;
-grant select, insert, update on table public.k_standing_orders to anon, authenticated;
+grant select, insert, update on table public.k_standing_orders to authenticated;
 grant all on table public.k_standing_orders to service_role;
 revoke all on table public.k_users from anon, authenticated;
 grant select on table public.k_users to authenticated;
