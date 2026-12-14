@@ -68,7 +68,7 @@ var MSG_ORDERS_TITLE = 'הוראות קבע';
 var MSG_SEC_INCOME = 'הכנסות';
 var MSG_SEC_TZEDAKAH = 'צדקה';
 var MSG_ORDER_STOP = 'הפסקת ההוראה';
-var MSG_ORDER_STOP_Q = 'ההוראה לא תיספר מהחודש הנוכחי והלאה. החודשים שעברו נשארים כמו שהם.';
+var MSG_ORDER_STOP_Q = 'להפסיק את ההוראה? היא לא תיספר מהחודש הנוכחי והלאה, והחודשים שעברו נשארים כמו שהם.';
 var MSG_ORDER_STOPPED = 'ההוראה הופסקה';
 
 var MSG_SETTINGS_TITLE = 'הגדרות';
