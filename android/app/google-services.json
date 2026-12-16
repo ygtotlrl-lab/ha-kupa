@@ -1,26 +1,36 @@
 {
   "project_info": {
-    "project_number": "1083124359240",
-    "project_id": "ygtotlrl-apps",
-    "storage_bucket": "ygtotlrl-apps.firebasestorage.app"
+    "project_number": "859113330291",
+    "project_id": "ygtotlrl-ha-kupa",
+    "storage_bucket": "ygtotlrl-ha-kupa.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1083124359240:android:02df4df05bc3dd571fb87d",
+        "mobilesdk_app_id": "1:859113330291:android:a0c88601846d172c85bc06",
         "android_client_info": {
           "package_name": "com.ha.kupa"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "859113330291-4otdkhr9gqd2eur7i0rm4q86lpsstrno.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyC9RqoTsLJ3CW7a54OdQbzbiqMc5ZdzvOk"
+          "current_key": "AIzaSyCKlO_3NrzjZwo8FTogkzYk37PnqmftAx0"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "859113330291-4otdkhr9gqd2eur7i0rm4q86lpsstrno.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
