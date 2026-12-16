@@ -241,15 +241,15 @@ main > .foot{margin-top:auto}
 .amon:last-child{border-bottom:0}
 /* כפתור ולא div — div לחיץ אינו נגיש למקלדת.
    הריפוד מקוזז בשוליים — השם נשאר מיושר עם הפסים שתחתיו. */
-.amn{display:inline-flex;align-items:baseline;gap:var(--sp-3);background:none;border:0;
+.amn{display:inline-flex;align-items:center;gap:var(--sp-3);background:none;border:0;
   padding:var(--sp-2) var(--sp-4);margin:0 calc(var(--sp-4) * -1) var(--sp-2);
   border-radius:var(--r-3);font-size:var(--fs-4);font-weight:600;color:var(--brand-ink);
   text-align:start;cursor:pointer;transition:background var(--dur-2) var(--ease)}
-/* ‹ ולא › — בעברית החץ שמאלה הוא «קדימה». */
-.amn::after{content:"‹";display:inline-block;font-size:var(--fs-3);opacity:var(--op-5);
-  transition:transform var(--dur-3) var(--ease)}
+/* החץ שמאלה — בעברית «קדימה»; מצויר בקווים ולא בתו, כדי שיעמוד במרכז השורה ולא על קו הבסיס של הגופן. */
+.amn::after{content:"";width:6px;height:6px;flex:none;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg);opacity:var(--op-5);transition:transform var(--dur-3) var(--ease)}
 .amn:active{background:var(--brand-soft)}
-.amn:active::after{transform:translateX(calc(var(--sp-2) * -1))}
+.amn:active::after{transform:translateX(calc(var(--sp-2) * -1)) rotate(45deg)}
 .amn:focus-visible{outline-color:var(--brand)}
 /* הרכיב המשותף אינו מקבל גוון פר-שורה — הפלעדזש מזוהה במיקומו כשורה האחרונה, כמו במסך הבית. */
 .amon .bchart .brow:last-child .btrack{background:var(--peach-1)}
