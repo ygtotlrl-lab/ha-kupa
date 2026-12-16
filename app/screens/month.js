@@ -13,7 +13,20 @@ import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
 import { chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
          kSortDescriptions, kSortEntries, localPut, money, monthByKey, monthGreg,
-         monthRows, pushSoon, signed, splitHTML } from '../domain.js';
+         monthRows, proofDue, proofOf, proofValid, pushSoon, signed, splitHTML } from '../domain.js';
+
+// ההגהה — שורה אחת מתחת לכותרת, בחודש שהסתיים: אושר — תגית רכה ובה מי ומתי; לא אושר, או שהאישור בוטל בשינוי — כפתור.
+function proofLineHTML(k) {
+  if (!proofDue(k)) return '';
+  var p = proofOf(k);
+  if (proofValid(k)) {
+    var d = new Date(+p.updated_at);
+    return '<div class="proof"><span class="proof-ok">' + icon('good') + 'עבר הגהה' + (p.checked_by ? ' · ' + esc(p.checked_by) : '') +
+           ' · ' + d.getDate() + '.' + (d.getMonth() + 1) + '</span></div>';
+  }
+  return '<div class="proof"><button class="proof-btn" data-act="proof-mark">' + icon('good') + 'סימון שעבר הגהה</button>' +
+         (p ? '<span class="proof-gone">האישור בוטל — נרשם שינוי אחרי ההגהה</span>' : '') + '</div>';
+}
 
 function monthScreenHTML() {
   var m = monthByKey(view.monthKey);
@@ -29,7 +42,7 @@ function monthScreenHTML() {
        '<span class="mid"><span class="mname">' + esc(m.name) + '</span>' +
        '<span class="myear">' + esc(hebYearLabelFull(m.year)) + ' • <span class="ltr">' + esc(monthGreg(m.key)) + '</span></span></span>' +
        '<button class="mnav" data-act="month-next" aria-label="חודש הבא">' + chev('next') + '</button>' +
-       '</div>';
+       '</div>' + proofLineHTML(m.key);
 
   // הראש: שני הרכיבים והסיכום — במחשב שלושה כרטיסים בשורה, בטאבלט שני הרכיבים זה לצד זה והסיכום מתחת, ובטלפון זה מעל זה
   h += '<div class="top3">' +

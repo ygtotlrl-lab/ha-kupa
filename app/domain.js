@@ -4,6 +4,7 @@ import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, pendHas, pendMark, pus
          schedulePush, tombInherit, tombKill } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { logAction } from '../core/log.js';
+import { gauthUser } from '../core/gauth.js';
 import { esc, pullRender } from '../core/ui.js';
 import { bar } from '../core/chart.js';
 import { hebDate, hebMonthNames, hebToGreg, hebYearLabelFull } from '../core/hebrew.js';
@@ -600,6 +601,30 @@ function kKill(table, row) {
   return row;
 }
 
+// ── הגהה ──
+// שורה לכל חודש שאושר (`k_proofs`, המזהה — החודש); האישור תקף כל עוד לא נרשם, נערך או נמחק בחודש דבר אחרי חותמתו —
+// נגזר מהחותמות שבמראה ואינו נשמר, ולכן גם בלי רשת. ממתין — חודש שהסתיים, מ-ARCH_FIRST, בלי אישור תקף.
+function proofOf(k) {
+  return kLive(MIRROR.k_proofs || []).filter(function (r) { return r.heb_month === k; })[0] || null;
+}
+function monthTouched(k) {
+  var t = 0;
+  (MIRROR.k_entries || []).forEach(function (r) { if (monthKeyOf(r.entry_date) === k) t = Math.max(t, +r.updated_at || 0); });
+  (MIRROR.k_so_instances || []).forEach(function (r) { if (String(r.due_heb_month || '') === k) t = Math.max(t, +r.updated_at || 0); });
+  return t;
+}
+function proofValid(k) { var p = proofOf(k); return !!p && +p.updated_at >= monthTouched(k); }
+function proofDue(k) { var now = nowMonthKey(); return !!k && k >= ARCH_FIRST && !!now && k < now; }
+function proofPending() {
+  return monthsSorted(false).filter(function (m) { return proofDue(m.key) && !proofValid(m.key); });
+}
+function proofMark(k) {
+  var u = gauthUser();
+  localPut('k_proofs', { client_id: k, heb_month: k, checked_by: u ? u.full_name || u.login : null,
+                         updated_at: Date.now(), deleted: false, deleted_at: null, deleted_by: null });
+  pushSoon();
+}
+
 // ── משותף למסכים ──
 function tabHeadHTML(lab) {
   return '<div class="mrow"><span class="mid"><span class="mname">' +
@@ -617,4 +642,4 @@ export { assetIcon, chainOf, compCardHTML, compPct,
          kTableMeta, localPut, lookupRows, money, monthByKey, monthGreg, monthKeyOf,
          monthRows, monthTitle, monthsSorted, nextMonthOf, nowMonthKey, orderById,
          ordersLive, pledgeOfYear, prevMonthOf, pushSoon, signed, soEnsureThroughNow, gmOf, gmShift, gmLabel,
-         splitHTML, kTzedakah, tabHeadHTML };
+         splitHTML, kTzedakah, tabHeadHTML, proofDue, proofMark, proofOf, proofPending, proofValid };

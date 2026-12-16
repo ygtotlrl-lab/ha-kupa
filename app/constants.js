@@ -110,7 +110,7 @@ var MSG_ORDER_FROM_NOW = 'תחילת ההוראה';
 var KV_TABLE = 'k_settings';
 
 var PUSH_TABLES = ['k_pledges', 'k_standing_orders',
-                   'k_so_instances', 'k_entries', 'k_lookups', KV_TABLE];
+                   'k_so_instances', 'k_entries', 'k_lookups', 'k_proofs', KV_TABLE];
 
 // ── מטא-הטבלאות ──
 // שם, מפתח ועמודת התנגשות במקום אחד — שם שנכתב פעמיים מתפצל ביום שאחד האתרים נערך.
@@ -120,6 +120,7 @@ var TABLES = [
   { t: 'k_so_instances',   key: 'client_id' },
   { t: 'k_entries',        key: 'client_id' },
   { t: 'k_lookups',        key: 'client_id' },
+  { t: 'k_proofs',         key: 'client_id' },
   { t: KV_TABLE,           key: 'key' }
 ];
 

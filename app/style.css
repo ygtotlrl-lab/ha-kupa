@@ -498,3 +498,24 @@ input[data-amt]{padding-inline-end:2.2em}
 .mname,.card > h2,.st-sec,.sheet-hd h3,.fhd h2,.ttl,.cs-title{font-family:"Frank Ruhl Libre",serif}
 /* בתוך כותרת — מונים וסכומים בגופן הגוף */
 .card > h2 .st,.card > h2 .ltr{font-family:Heebo,sans-serif}
+
+/* ── הגהה — שורה מתחת לכותרת החודש, כרטיס «ממתינים להגהה» בארכיון, וחלון בכניסה ── */
+.proof{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-3) var(--sp-4);margin:calc(-1 * var(--sp-3)) 0 var(--sp-6)}
+.proof .ico{width:16px;height:16px;margin-inline-end:var(--sp-2);vertical-align:-3px}
+.proof-ok{background:var(--purple-1);color:var(--purple-6);border-radius:var(--r-7);padding:var(--sp-2) var(--sp-5);font-size:var(--fs-2);font-weight:500}
+.proof-btn{background:none;border:1px solid var(--purple-2);color:var(--purple-6);border-radius:var(--r-7);padding:var(--sp-2) var(--sp-5);font:inherit;font-size:var(--fs-2);font-weight:500;cursor:pointer}
+.proof-btn:active{background:var(--purple-1)}
+.proof-gone{font-size:var(--fs-1);color:var(--text-3)}
+.proof-card > h2 .ico{width:20px;height:20px;color:var(--purple-5)}
+.proof-chips{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+.proof-chip{background:var(--purple-1);color:var(--purple-6);border:0;border-radius:var(--r-7);padding:var(--sp-3) var(--sp-5);font:inherit;font-size:var(--fs-2);font-weight:500;cursor:pointer}
+.proof-chip:active{background:color-mix(in srgb,var(--purple-1),var(--purple-2) 35%)}
+.proof-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--purple-5);align-self:center}
+.proof-lead{margin:0 0 var(--sp-5);color:var(--text-2);font-size:var(--fs-3)}
+.proof-list{display:grid;gap:var(--sp-3)}
+.proof-row{display:flex;align-items:center;gap:var(--sp-4);width:100%;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-6);padding:var(--sp-4) var(--sp-5);font:inherit;color:var(--text);text-align:start;cursor:pointer}
+.proof-row:active{background:var(--purple-1)}
+.proof-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--purple-1);color:var(--purple-6);display:grid;place-items:center;font-size:var(--fs-2);font-weight:600}
+.proof-t{flex:1;min-width:0;display:grid}
+.proof-t b{font-weight:600} .proof-t small{color:var(--text-3);font-size:var(--fs-2);justify-self:start}
+.proof-row > .ico{flex:none;color:var(--purple-5)}

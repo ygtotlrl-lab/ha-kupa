@@ -20,10 +20,10 @@ import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
 import { assetIcon,
          kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
-         kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf,
+         kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
          soEnsureThroughNow } from './domain.js';
-import { archiveScreenHTML } from './screens/archive.js';
+import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
 import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
 import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
@@ -237,6 +237,12 @@ var DOM_ACTIONS = {
   },
   'stat-year': function (el) { if (el.dataset.id) { view.statYear = el.dataset.id; kRender(); } },
   'stat-month': function (el) { if (el.dataset.id) { view.statMonth = el.dataset.id; kRender(); } },
+  'proof-mark': function () { proofMark(view.monthKey); kRender(); },
+  'proof-go': function (el) {
+    var m = monthByKey(el.dataset.id);
+    closeModal();
+    if (m) { view.monthKey = m.key; view.screen = 'month'; kRender(); }
+  },
   'arch-month': function (el) {
     var m = monthByKey(el.dataset.id);
     if (m) { view.monthKey = m.key; view.screen = 'month'; kRender(); }
@@ -495,6 +501,7 @@ function kBoot() {
   kSyncPull().then(function () {
     if (soWriteNow()) pushSoon();
     kRender();
+    proofAlertOpen();
   });
 }
 

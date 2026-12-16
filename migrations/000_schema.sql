@@ -37,6 +37,19 @@ create table if not exists public.k_lookups (
   constraint k_lookups_label_req CHECK ((COALESCE(deleted, false) OR (label <> ''::text)))
 );
 
+-- הגהה — שורה לכל חודש עברי שאושר; האישור תקף כל עוד לא נרשם, נערך או נמחק בחודש דבר אחרי חותמתו (נגזר, ואינו נשמר).
+create table if not exists public.k_proofs (
+  client_id text not null,
+  heb_month text not null,
+  checked_by text,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at bigint not null,
+  deleted boolean DEFAULT false,
+  deleted_at timestamp with time zone,
+  deleted_by text,
+  constraint k_proofs_pkey PRIMARY KEY (client_id)
+);
+
 create table if not exists public.k_pledges (
   client_id text not null,
   pledge_heb_year integer not null,
@@ -184,6 +197,9 @@ grant all on table public.k_entries to service_role;
 revoke all on table public.k_lookups from anon, authenticated;
 grant select, insert, update on table public.k_lookups to authenticated;
 grant all on table public.k_lookups to service_role;
+revoke all on table public.k_proofs from anon, authenticated;
+grant select, insert, update on table public.k_proofs to authenticated;
+grant all on table public.k_proofs to service_role;
 revoke all on table public.k_pledges from anon, authenticated;
 grant select, insert, update on table public.k_pledges to authenticated;
 grant all on table public.k_pledges to service_role;
@@ -206,6 +222,9 @@ create policy k_entries_users on public.k_entries as permissive for all to authe
 alter table public.k_lookups enable row level security;
 drop policy if exists k_lookups_users on public.k_lookups;
 create policy k_lookups_users on public.k_lookups as permissive for all to authenticated using ((select k_is_user())) with check ((select k_is_user()));
+alter table public.k_proofs enable row level security;
+drop policy if exists k_proofs_users on public.k_proofs;
+create policy k_proofs_users on public.k_proofs as permissive for all to authenticated using ((select k_is_user())) with check ((select k_is_user()));
 alter table public.k_pledges enable row level security;
 drop policy if exists k_pledges_users on public.k_pledges;
 create policy k_pledges_users on public.k_pledges as permissive for all to authenticated using ((select k_is_user())) with check ((select k_is_user()));
@@ -228,6 +247,8 @@ drop trigger if exists k_entries_notify on public.k_entries;
 create trigger k_entries_notify AFTER INSERT ON public.k_entries FOR EACH ROW EXECUTE FUNCTION k_entries_notify();
 drop trigger if exists k_lookups_history on public.k_lookups;
 create trigger k_lookups_history AFTER INSERT OR DELETE OR UPDATE ON public.k_lookups FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists k_proofs_history on public.k_proofs;
+create trigger k_proofs_history AFTER INSERT OR DELETE OR UPDATE ON public.k_proofs FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
 drop trigger if exists k_pledges_history on public.k_pledges;
 create trigger k_pledges_history AFTER INSERT OR DELETE OR UPDATE ON public.k_pledges FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
 drop trigger if exists k_settings_history on public.k_settings;
