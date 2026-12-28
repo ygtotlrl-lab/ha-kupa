@@ -59,7 +59,7 @@ function archiveScreenHTML() {
 // בכל כניסה לאפליקציה — כשיש חודשים שהסתיימו ולא אושרו: חלון ובו שורה לכל חודש, ולחיצה פותחת אותו
 function proofAlertOpen() {
   var pend = proofPending();
-  if (!pend.length) return false;
+  if (!pend.length || document.body.classList.contains('locked')) return false; // רישום שכבר נפתח — החלון ימתין לכניסה הבאה
   openModal('ממתינים להגהה', '<p class="proof-lead">' + (pend.length === 1 ? 'חודש אחד שהסתיים ועוד לא עבר הגהה' : pend.length + ' חודשים שהסתיימו ועוד לא עברו הגהה') + '</p>' +
     '<div class="proof-list">' + pend.map(function (m, i) {
       return '<button class="proof-row" data-act="proof-go" data-id="' + esc(m.key) + '"><span class="proof-n">' + (i + 1) + '</span>' +

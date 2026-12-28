@@ -8,18 +8,18 @@ import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
 import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { actWire, alertClose, ask, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove,
+import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
          dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME,
-         MSG_ADD_TZEDAKAH, MSG_EDIT, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
+import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT,
+         MSG_EDIT, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
-import { assetIcon,
-         kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
+import { STEPS_ACTIONS } from '../core/steps.js';
+import { kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
          kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
          soEnsureThroughNow } from './domain.js';
@@ -27,8 +27,7 @@ import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
 import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
 import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
-import { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowCollect, flowOpen, flowStart, flowSteps,
-         flowValid, monthScreenHTML } from './screens/month.js';
+import { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
 import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
 import { coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
@@ -207,19 +206,7 @@ var DOM_ACTIONS = {
     w.dataset.tab = view.detTab;
     w.querySelectorAll('.det-seg button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   },
-  // שני כפתורים מתויגים ולא ask — ask נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה.
-  'add-open': function () {
-    openModal('', '<div class="pick">' +
-      '<button class="pk" data-act="add-income">' +
-      '<span class="pi">' + assetIcon('asset-wallet') + '</span>' +
-      esc(MSG_ADD_INCOME) + '</button>' +
-      '<button class="pk" data-act="add-tzedakah">' +
-      '<span class="pi">' + assetIcon('asset-kupa') + '</span>' +
-      esc(MSG_ADD_TZEDAKAH) + '</button></div>', '');
-  },
-  // הדיאלוג אינו נסגר בין הבחירה לשלב הראשון — הוא מתחלף במקומו, ומסך הבית נשאר ברקע.
-  'add-income':   function () { flowStart('income'); },
-  'add-tzedakah': function () { flowStart('tzedakah'); },
+  'add-open': function () { flowStart(); },
   'month-prev': function () {
     var p = prevMonthOf(view.monthKey);
     if (p) { view.monthKey = p.key; view.screen = 'month'; kRender(); }
@@ -247,29 +234,8 @@ var DOM_ACTIONS = {
     var m = monthByKey(el.dataset.id);
     if (m) { view.monthKey = m.key; view.screen = 'month'; kRender(); }
   },
-  'flow-next': function () {
-    flowCollect();
-    var bad = flowValid();
-    if (bad) { toast(bad, 4000, 'bad'); return; }
-    if (view.step === flowSteps().length - 1) {
-      closeModal();
-      view.screen = 'slide';
-      kRender();
-      return;
-    }
-    view.step++;
-    flowOpen();
-  },
-  // החזרה מהשלב הראשון פותחת את בורר הסוג ולא סוגרת הכול — הדיאלוג מתחלף בשני הכיוונים.
-  'flow-back': function () {
-    if (view.screen === 'slide') { view.screen = 'month'; kRender(); flowOpen(); return; }
-    if (view.step === 0) { view.flow = null; DOM_ACTIONS['add-open'](); return; }
-    view.step--;
-    flowOpen();
-  },
-  'flow-pick': function (el) { view.draft[el.dataset.k] = el.dataset.v; flowOpen(); },
-  'combo-pick': function (el) { return comboPick(el); },
-  'combo-more': function (el) { return comboMore(el); },
+  // ממסך המטבע — חזרה לאישור
+  'flow-back': function () { view.screen = 'month'; kRender(); flowReopen(); },
   'method-pick': function (el) { methodPick(el); },
   // הרקע ו-Escape עונים «לא», והכפתורים הם המסלול היחיד שעונה «כן».
   'ask-yes': function () { closeAsk(true); },
@@ -471,13 +437,11 @@ var DOM_ACTIONS = {
 
 // ── המאזינים הגלובליים ──
 // מאזין אחד לכל אירוע, בהאצלה מ-document — המסכים נבנים מחדש בכל רינדור, ומאזין שנקשר לאלמנט מת איתו.
-Object.assign(DOM_ACTIONS, GAUTH_ACTIONS, DATEPAIR_ACTIONS);
+Object.assign(DOM_ACTIONS, GAUTH_ACTIONS, DATEPAIR_ACTIONS, STEPS_ACTIONS);
 actWire(DOM_ACTIONS);
 
 // הרשימה הנפתחת בליבה — ההקלדה מסננת, והמיקוד פותח את הרשימה.
 // focusin ולא focus — focus אינו עולה בעץ, ושדה בדיאלוג נבנה מחדש בכל שלב.
-document.addEventListener('input', function (e) { comboInput(e); });
-document.addEventListener('focusin', comboFocus);
 // בורר התאריך — גלגל שנעצר קובע את היום; scroll אינו עולה בעץ, ולכן בלכידה.
 
 // הכפתור הצף במעטפת הסטטית — האייקון נכנס מכאן, כי index.html אינו נושא את הסט.

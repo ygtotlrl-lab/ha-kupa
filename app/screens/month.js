@@ -2,16 +2,17 @@
 import { MSG_DELETE, MSG_FILL_ALL, dayIso, dayNoon, dayToday, readNum } from '../../core/util.js';
 import { idEq } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, closeModal, comboDef, comboHTML, dragDef, methodGridHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
+import { ask, closeModal, dragDef, methodGridHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
-import { CAT_LIST, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_BACK, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
+import { CAT_LIST, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
+import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
-import { chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
+import { assetIcon, chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
          kSortDescriptions, kSortEntries, localPut, money, monthByKey, monthGreg,
          monthRows, proofDue, proofOf, proofValid, pushSoon, signed, splitHTML } from '../domain.js';
 
@@ -92,10 +93,6 @@ function monthScreenHTML() {
 
 // ── שני תהליכי הרישום ──
 // אין לקרוא שדה מה-DOM אחרי מעבר מסך — האלמנט כבר אינו שם; הטיוטה מחזיקה את הערך.
-var FLOW_TZ = ['amount', 'desc', 'source', 'category', 'date'];
-
-var FLOW_INC = ['amount', 'desc', 'method', 'date'];
-
 dragDef('method', lookupDragApply);
 dragDef('source', lookupDragApply);
 
@@ -112,65 +109,98 @@ function descSuggest(type) {
   }
   return kSortDescriptions(Object.keys(seen), seen);
 }
-comboDef('desc', {
-  items: function () {
-    return descSuggest(view.flow === 'income' ? 'income' : 'tzedakah')
-      .map(function (x) { return { value: x, label: x }; });
-  },
-  max: DESC_SHOW, more: DESC_MORE, hl: true
-});
 
-function flowSteps() { return view.flow === 'income' ? FLOW_INC : FLOW_TZ; }
-
-var STEP_META = {
-  amount:   { lab: 'סכום',    ic: 'amount' },
-  desc:     { lab: 'פירוט',   ic: 'desc' },
-  source:   { lab: 'אופן',    ic: 'method' },
-  method:   { lab: 'אופן',    ic: 'method' },
-  category: { lab: 'קטגוריה', ic: 'category' },
-  date:     { lab: 'תאריך',   ic: 'date' }
-};
-
-// הזרימה בדיאלוג שמתחלף במקומו, כדי שמסך הבית יישאר ברקע; מסך גרירת המטבע נשאר מסך מלא — הוא האישור עצמו.
-function flowBodyHTML() {
-  var steps = flowSteps(), key = steps[view.step], d = view.draft;
-  var meta = STEP_META[key] || STEP_META.amount;
-  var h = '<div data-ks>' +
-    '<div class="fhd"><span class="fic">' + icon(meta.ic) + '</span>' +
-    '<h2>' + esc(meta.lab) + '</h2></div>';
-
-  if (key === 'amount') {
-    h += '<div class="fld"><label for="f-amount">סכום</label>' +
-      '<input id="f-amount" data-amt type="text" inputmode="decimal" autocomplete="off" ' +
-      'value="' + esc(d.amount === null ? '' : String(Math.abs(d.amount))) + '"></div>';
-    // במקלדת המספרים אין מינוס — הסימון הוא שהופך את הסכום לניכוי.
-    if (view.flow === 'income') h += deductChkHTML('f-deduct', d.amount !== null && d.amount < 0);
-  } else if (key === 'desc') {
-    h += '<div class="fld"><label for="f-desc">פירוט</label>' +
-      comboHTML('desc', { id: 'f-desc-box', qid: 'f-desc', label: 'פירוט', placeholder: 'פירוט',
-        picked: d.description ? { value: d.description, label: d.description } : null }) + '</div>';
-  } else if (key === 'source' || key === 'method') {
-    var list = key === 'source' ? lookupList('source', SRC_DEFAULT)
-                                : lookupList('method', METHOD_DEFAULT);
-    // הרשת של הליבה — עיגול ובו אייקון האמצעי, והשם מתחתיו; הערך בשדה הנסתר f-method.
-    h += '<input type="hidden" id="f-method" value="' + esc(d.method) + '">' +
-      methodGridHTML({ target: 'f-method', list: list, cur: d.method, label: STEP_META[key].lab,
-        ico: function (l) { return icon(methodIcon(l)); } });
-  } else if (key === 'category') {
-    h += '<div class="opts">' + CAT_LIST.map(function (x) {
-      return '<button type="button" class="opt' + (d.category === x ? ' on' : '') +
-             '" data-act="flow-pick" data-k="category" data-v="' + esc(x) + '">' +
-             esc(x) + '</button>';
-    }).join('') + '</div>';
-  } else if (key === 'date') {
-    h += datePairHTML('f', d.entry_date);
-  }
-  // הכפתורים בתוך היקף ה-data-ks ולא בתחתית המיכל — ksKey מחפש רק בתוך ההיקף, וכפתור מחוצה לו אינו עונה למקש.
-  return h + '<div class="frow">' +
-    '<button class="btn ghost" data-act="flow-back" data-kesc>' + esc(MSG_BACK) + '</button>' +
-    '<button class="btn" data-act="flow-next" data-ksave data-noguard>' +
-    esc(view.step === flowSteps().length - 1 ? 'אישור' : 'המשך') + '</button></div></div>';
+// ── רישום — בשלבים, כמו בבנק (core/steps.js): מה לרשום ⟵ הפירוט ⟵ הקטגוריה (בצדקה) ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
+// ואחריו, במסך נפרד, גרירת המטבע — והיא הרישום עצמו ──
+function isInc(d) { return d.type === 'income'; }
+// הנרשמים ביותר — בעיגולים, והבאים אחריהם ברשימה; ההקלדה מסננת את כולם
+function descItems(d, q) {
+  return descSuggest(d.type).filter(function (x) { return !q || x.indexOf(q) >= 0; }).slice(q ? 0 : DESC_SHOW, DESC_MORE);
 }
+function descListHTML(d, q) {
+  var l = descItems(d, q);
+  return l.length ? stepsList([{ rows: l.map(function (x) { return { id: x, name: x, on: x === d.description }; }) }]) : '';
+}
+var ST_TYPE = {
+  title: 'מה לרשום?',
+  html: function (d) {
+    return stepsList([{ rows: [{ id: 'income', name: MSG_ADD_INCOME, ico: assetIcon('asset-wallet'), on: isInc(d) },
+                               { id: 'tzedakah', name: MSG_ADD_TZEDAKAH, ico: assetIcon('asset-kupa'), on: d.type === 'tzedakah' }] }]);
+  },
+  pick: function (d, id) { if (d.type !== id) { d.type = id; d.description = d.method = d.category = ''; if (id !== 'income' && d.amount !== null) d.amount = Math.abs(d.amount); } },
+  chip: function (d) { return isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH; },
+  sum: function (d) { return [['סוג', isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH]]; }
+};
+var ST_DESC = {
+  next: true,
+  html: function (d) {
+    return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) +
+      stepsField('פירוט', '<input id="f-desc" type="text" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
+      '<div id="f-desc-list">' + descListHTML(d, '') + '</div>';
+  },
+  wire: function (el, d) { kQ('#f-desc').addEventListener('input', function () { kQ('#f-desc-list').innerHTML = descListHTML(d, this.value.trim()); }); },
+  read: function (d) { d.description = kQ('#f-desc').value.trim(); },
+  check: function (d) { if (d.description) return true; stepsBad(MSG_NEED_DESC, 'f-desc'); return false; },
+  pick: function (d, id) { d.description = id; },
+  chip: function (d) { return d.description; },
+  sum: function (d) { return [['פירוט', d.description]]; }
+};
+var ST_CAT = {
+  title: 'איזו צדקה?',
+  html: function (d) { return stepsList([{ rows: CAT_LIST.map(function (x) { return { id: x, name: x, on: d.category === x }; }) }]); },
+  pick: function (d, id) { d.category = id; },
+  chip: function (d) { return d.category; },
+  sum: function (d) { return [['קטגוריה', d.category]]; }
+};
+var ST_METHOD = {
+  title: 'באיזה אופן?',
+  // הרשת של הליבה — עיגול ובו אייקון האמצעי, והשם מתחתיו; הערך בשדה הנסתר f-method.
+  html: function (d) {
+    return '<input type="hidden" id="f-method" value="' + esc(d.method) + '">' +
+      methodGridHTML({ target: 'f-method', list: isInc(d) ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), cur: d.method, label: 'אופן',
+        ico: function (l) { return icon(methodIcon(l)); } });
+  },
+  read: function (d) { d.method = kQ('#f-method').value; },
+  check: function (d) { if (d.method) return true; stepsBad(MSG_FILL_ALL); return false; },
+  chip: function (d) { return d.method; },
+  sum: function (d) { return [['אופן', d.method]]; }
+};
+var ST_MORE = {
+  html: function (d) {
+    return stepsField('כמה?', '<input id="f-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="' + esc(d.amount === null ? '' : String(Math.abs(d.amount))) + '">') +
+      // במקלדת המספרים אין מינוס — הסימון הוא שהופך את הסכום לניכוי.
+      (isInc(d) ? deductChkHTML('f-deduct', d.amount !== null && d.amount < 0) : '') + datePairHTML('f', d.entry_date);
+  },
+  read: function (d) {
+    d.amount = readNum(kQ('#f-amount'), null);
+    if (isInc(d)) d.amount = deductAmount(d.amount, kQ('#f-deduct'));
+    var x = kQ('#f-date'); if (x && x.value) d.entry_date = x.value;
+  },
+  // בהכנסה מותר סכום שלילי — הוא ניכוי הוצאה; בצדקה הוא חייב להיות גדול מאפס.
+  check: function (d) {
+    if (d.amount !== null && (isInc(d) ? Math.abs(d.amount) : d.amount) > EPS) return true;
+    stepsBad(MSG_NEED_AMOUNT, 'f-amount'); return false;
+  },
+  chip: function (d) { return amtText(d.amount); },
+  sum: function (d) { return [['כמה', amtText(d.amount)], ['מתי', stepsDay(d.entry_date) + ' · ' + hebText(d.entry_date)]]; }
+};
+function amtText(v) { return v < 0 ? '−' + money(-v) : money(v); }
+function hebText(iso) { var h = kHeb(iso); return h ? hebDayLabel(h.day) + ' ' + h.monthName : ''; }
+var REC = {
+  title: 'רישום חדש', okLab: 'המשך לאישור',
+  sub: function (d) { return hebText(d.entry_date) + ' ' + hebYearLabelFull(kHeb(d.entry_date).year); },
+  steps: function (d) {
+    var inc = isInc(d);
+    return [ST_TYPE, Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' })].concat(inc ? [] : [ST_CAT], [ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })]);
+  },
+  save: function (d) {
+    view.flow = d.type; view.draft = d; view.screen = 'slide';
+    return Promise.resolve(true).then(function (v) { setTimeout(shell.kRender, 0); return v; });
+  }
+};
+function flowStart() { stepsOpen(REC, { type: '', amount: null, description: '', method: '', category: '', entry_date: dayToday() }); }
+// חזרה ממסך המטבע — לאישור, והפרטים כמו שמולאו
+function flowReopen() { stepsOpen(REC, view.draft, 'sum'); }
 
 function deductChkHTML(id, on) {
   return '<label class="fld chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') +
@@ -181,51 +211,6 @@ function deductChkHTML(id, on) {
 function deductAmount(v, chk) {
   if (v === null) return null;
   return chk && chk.checked ? -Math.abs(v) : Math.abs(v);
-}
-
-// openModal מחליף את התוכן ואינו סוגר את המיכל; המיקוד מוחזר לשדה הראשון — שדה שנבנה מחדש מאבד אותו.
-function flowOpen() {
-  openModal('', flowBodyHTML(), '');
-  var el = kQ('#modal-body input');
-  if (el) el.focus();
-}
-
-function flowStart(kind) {
-  view.flow = kind;
-  view.step = 0;
-  view.draft = { amount: null, description: '', method: '', category: '',
-                 entry_date: dayToday() };
-  flowOpen();
-}
-
-function flowCollect() {
-  var steps = flowSteps(), key = steps[view.step], el;
-  if (key === 'amount') {
-    el = kQ('#f-amount');
-    view.draft.amount = el ? readNum(el, null) : null;
-    if (view.flow === 'income') view.draft.amount = deductAmount(view.draft.amount, kQ('#f-deduct'));
-  } else if (key === 'desc') {
-    el = kQ('#f-desc'); view.draft.description = el ? el.value.trim() : '';
-  } else if (key === 'source' || key === 'method') {
-    el = kQ('#f-method'); view.draft.method = el ? el.value : '';
-  } else if (key === 'date') {
-    el = kQ('#f-date'); if (el && el.value) view.draft.entry_date = el.value;
-  }
-}
-
-function flowValid() {
-  var key = flowSteps()[view.step], d = view.draft;
-  if (key === 'amount') {
-    if (d.amount === null) return MSG_NEED_AMOUNT;
-    // בהכנסה מותר סכום שלילי — הוא ניכוי הוצאה; בצדקה הוא חייב להיות גדול מאפס.
-    if (view.flow !== 'income' && d.amount <= EPS) return MSG_NEED_AMOUNT;
-    if (view.flow === 'income' && Math.abs(d.amount) <= EPS) return MSG_NEED_AMOUNT;
-    return '';
-  }
-  if (key === 'desc') return d.description ? '' : MSG_NEED_DESC;
-  if (key === 'source' || key === 'method') return d.method ? '' : MSG_FILL_ALL;
-  if (key === 'category') return d.category ? '' : MSG_FILL_ALL;
-  return '';
 }
 
 // ── עריכה ומחיקה רכה ──
@@ -265,5 +250,4 @@ function entryUndo() {
   shell.kRender();
 }
 
-export { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowCollect, flowOpen, flowStart, flowSteps,
-         flowValid, monthScreenHTML };
+export { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML };

@@ -6,7 +6,6 @@
   --toast-bottom:calc(var(--tabbar-h) + 86px);
   /* המסך, סרגל הלשוניות ומסילת הכפתור הצף קוראים אותו, והוא מתרחב בכל נקודת שבירה. */
   --col:390px;
-  --combo-k-max:280px;
   /* רכיב שמייצג את האפליקציה נגזר מ---brand ולא מדיו הטקסט; הדיו שעליו צמד הפוך ומתחלף איתו. */
   --brand:var(--brand-fill); --on-brand:#FFFFFF; --on-rasp:#FFFFFF;
 
@@ -171,7 +170,6 @@ main > .foot{margin-top:auto}
 .sheet-hd .x{color:var(--text-2);border-radius:var(--radius-sm)}
 .sheet-bd{padding:var(--sp-6);font-size:var(--fs-4);color:var(--text-2)}
 .sheet-ft{padding:var(--sp-6);gap:var(--sp-4);justify-content:flex-end;border-top:1px solid var(--border)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
 /* הגוון פר-אפליקציה נכתב אחרי הכלל המשותף — באותה סגוליות המאוחר גובר. */
 .btrack{background:color-mix(in srgb,var(--purple-1),var(--purple-2) 35%)}
 .comp .btrack{height:10px}
@@ -268,44 +266,7 @@ main > .foot{margin-top:auto}
   color:var(--text-3);font-size:var(--fs-4);letter-spacing:var(--ls-n1);
   touch-action:none;cursor:grab}
 .grip:active{cursor:grabbing;color:var(--purple-5)}
-/* ── הזנת תנועה ── */
-@media (hover:hover){
-  .pk:hover{border-color:var(--purple-3);background:var(--brand-soft)}
-}
-.fhd{text-align:center;margin-bottom:var(--sp-6)}
-.fhd h2{margin-bottom:0}
-.fic{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;
-  border-radius:var(--r-7);background:var(--brand-soft);color:var(--brand-ink);
-  margin-bottom:var(--sp-5)}
-.fic svg{width:26px;height:26px;display:block}
-.opts{display:grid;gap:var(--sp-4)}
-.opt{display:flex;align-items:center;gap:var(--sp-4);background:var(--card);
-  border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--sp-5);
-  font-size:var(--fs-4);cursor:pointer;min-height:44px;text-align:start;width:100%}
-.opt.on{border-color:var(--purple-3);background:var(--brand-soft);color:var(--brand-ink)}
 .card-add{margin-top:var(--sp-5)}
-/* הרשימה הנפתחת של הליבה — בגווני הקופה: כרטיס לבן במסגרת, שורה לכל הצעה, ו«עוד אפשרויות» בסגול */
-.combo-list{--combo-gap:var(--sp-2);--combo-max:var(--combo-k-max);background:var(--card);border:1px solid var(--card-line);
-  border-radius:var(--r-6);overflow-y:auto}
-.combo-opt{min-height:44px;padding:var(--sp-4) var(--sp-5);font-size:var(--fs-4);color:var(--text);
-  border-bottom:.5px solid var(--line-soft)}
-.combo-opt.is-on,.combo-opt:active,.combo-opt:focus-visible{background:var(--brand-soft);color:var(--brand-ink);outline:none}
-.combo-opt mark{background:none;color:var(--brand-ink);font-weight:600}
-.combo-empty{padding:var(--sp-4) var(--sp-5);font-size:var(--fs-3);color:var(--text-3)}
-/* הרשימה צפה מתחת לשדה — כשהיא פתוחה, השדה מפנה לה מקום, כדי שכפתורי «המשך» ו«חזור» לא יוסתרו מתחתיה. */
-.fld:has(.combo-q[aria-expanded="true"]){padding-bottom:calc(var(--combo-k-max) + var(--sp-4))}
-.combo-more{min-height:44px;padding:var(--sp-4) var(--sp-5);font-size:var(--fs-3);font-weight:600;color:var(--purple-5)}
-.pk{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);cursor:pointer;
-  background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:var(--sp-6) var(--sp-5);font-size:var(--fs-4);font-weight:500;color:var(--text);
-  min-height:44px;transition:border-color var(--dur-3),background var(--dur-3)}
-.pk:active{transform:translateY(1px)}
-.pk .pi{display:flex;align-items:center;justify-content:center;width:84px;height:66px}
-.pk .pi svg{width:100%;height:100%;display:block}
-/* האישור רחב מהחזרה — שני כפתורים שווים אינם אומרים מה הפעולה הראשית. */
-.frow{display:flex;gap:var(--sp-4);margin-top:var(--sp-6)}
-.frow .btn{flex:2}
-.frow .btn.ghost{flex:1}
 /* ── אישור המטבע ── */
 .slide{position:fixed;inset:0;z-index:var(--z-6);background:var(--bg);
   display:flex;flex-direction:column;align-items:center}
@@ -495,7 +456,7 @@ main > .foot{margin-top:auto}
 /* שדה סכום (data-amt, בליבה) — הריווח ל-₪ שבקצה השדה גובר על ריווח השדות של האפליקציה */
 input[data-amt]{padding-inline-end:2.2em}
 /* הכותרות — Frank Ruhl Libre (שם המסך, כותרות הכרטיסים והחלונות), והגוף — Heebo; כלל אחד, כמו בשאר האפליקציות */
-.mname,.card > h2,.st-sec,.sheet-hd h3,.fhd h2,.ttl,.cs-title{font-family:"Frank Ruhl Libre",serif}
+.mname,.card > h2,.st-sec,.sheet-hd h3,.ttl,.cs-title{font-family:"Frank Ruhl Libre",serif}
 /* בתוך כותרת — מונים וסכומים בגופן הגוף */
 .card > h2 .st,.card > h2 .ltr{font-family:Heebo,sans-serif}
 
@@ -519,3 +480,6 @@ input[data-amt]{padding-inline-end:2.2em}
 .proof-t{flex:1;min-width:0;display:grid}
 .proof-t b{font-weight:600} .proof-t small{color:var(--text-3);font-size:var(--fs-2);justify-self:start}
 .proof-row > .ico{flex:none;color:var(--purple-5)}
+/* הרישום בשלבים (core/steps.js) — כותרת הפס בגופן הכותרות; והארנק והקופה בשורת הבחירה גדולים מאייקון */
+.steps-hd h2{font-family:"Frank Ruhl Libre",serif;font-weight:800}
+.steps-li>i{width:60px;height:52px}

@@ -51,6 +51,7 @@ var PATHS = {
 var icon = iconSet(PATHS);
 shellIcon('close', icon('close')); // ✕ של המעטפת והליבה — מהסט של האפליקציה
 shellIcon('date', icon('date')); // בורר התאריך הכפול (core/datepair.js)
+['prev', 'next'].forEach(function (n) { shellIcon(n, icon(n)); }); // הרישום בשלבים (core/steps.js)
 shellIcon('refresh', icon('refresh')); // באנר העדכון
 ['good', 'bad', 'warn', 'off', 'wait'].forEach(function (n) { shellIcon(n, icon(n)); }); // אייקוני המצב
 ['bell', 'user', 'power', 'logout', 'plus', 'save'].forEach(function (n) { shellIcon(n, icon(n)); }); // הכניסה והמשתמשים וההתראות
