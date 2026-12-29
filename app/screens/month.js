@@ -136,7 +136,7 @@ var ST_DESC = {
   next: true, to: 'לפירוט',
   html: function (d) {
     return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) +
-      stepsField('פירוט', '<input id="f-desc" type="text" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
+      stepsField('פירוט', '<input id="f-desc" type="search" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
       '<div id="f-desc-list">' + descListHTML(d, '') + '</div>';
   },
   wire: function (el, d) { kQ('#f-desc').addEventListener('input', function () { kQ('#f-desc-list').innerHTML = descListHTML(d, this.value.trim()); }); },
@@ -191,7 +191,6 @@ function amtText(v) { return v < 0 ? '−' + money(-v) : money(v); }
 function hebText(iso) { var h = kHeb(iso); return h ? hebDayLabel(h.day) + ' ' + h.monthName : ''; }
 var REC = {
   title: 'רישום חדש', okLab: 'המשך לאישור',
-  sub: function (d) { return hebText(d.entry_date) + ' ' + hebYearLabelFull(kHeb(d.entry_date).year); },
   steps: function (d) {
     var inc = isInc(d);
     return [ST_TYPE, Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' })].concat(inc ? [] : [ST_CAT], [ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })]);

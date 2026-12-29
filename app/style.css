@@ -480,6 +480,5 @@ input[data-amt]{padding-inline-end:2.2em}
 .proof-t{flex:1;min-width:0;display:grid}
 .proof-t b{font-weight:600} .proof-t small{color:var(--text-3);font-size:var(--fs-2);justify-self:start}
 .proof-row > .ico{flex:none;color:var(--purple-5)}
-/* הרישום בשלבים (core/steps.js) — כותרת הפס בגופן הכותרות; והארנק והקופה בשורת הבחירה גדולים מאייקון */
-.steps-hd h2{font-family:"Frank Ruhl Libre",serif;font-weight:800}
+/* הרישום בשלבים (core/steps.js) — הארנק והקופה בשורת הבחירה גדולים מאייקון */
 .steps-li>i{width:60px;height:52px}
