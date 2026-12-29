@@ -273,6 +273,8 @@ main > .foot{margin-top:auto}
 .slide .ttl{font-size:var(--fs-5);font-weight:500;color:var(--text);margin-top:var(--sp-7)}
 .slide .sub{font-size:var(--fs-3);color:var(--text-2);margin-top:var(--sp-4)}
 .slide .bk{position:absolute;inset-block-start:var(--sp-6);inset-inline-start:var(--sp-6)}
+/* לאחרים או אישי — הבורר של הפירוט, מעל המטבע */
+.slide .slide-cat{display:flex;width:230px;margin:var(--sp-6) 0 0}
 /* היעד מתחת למטבע — גרירה כלפי מטה היא התנועה הטבעית, ויעד שמעליו מכוסה ביד הגוררת. */
 .target{margin-top:auto;margin-bottom:var(--sp-7)}
 /* שני הרוחבים הם מידות שני הציורים — הארנק רחב מהקופה — ואינם דרגות בסולם. */
@@ -481,9 +483,9 @@ input[data-amt]{padding-inline-end:2.2em}
 .proof-t b{font-weight:600} .proof-t small{color:var(--text-3);font-size:var(--fs-2);justify-self:start}
 .proof-row > .ico{flex:none;color:var(--purple-5)}
 /* הפלוס — הכנסה או צדקה, ואחריו הרישום בשלבים (core/steps.js) */
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
 .pk{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);cursor:pointer;background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:var(--sp-6) var(--sp-2);font-size:var(--fs-4);font-weight:500;color:var(--text);transition:border-color var(--dur-3),background var(--dur-3)}
+  padding:var(--sp-6) var(--sp-5);font-size:var(--fs-4);font-weight:500;color:var(--text);transition:border-color var(--dur-3),background var(--dur-3)}
 .pk:active{transform:translateY(1px)}
 @media (hover:hover){.pk:hover{border-color:var(--purple-3);background:var(--brand-soft)}}
 .pi{display:flex;align-items:center;justify-content:center;width:84px;height:66px}

@@ -5,7 +5,7 @@ import { MIRROR } from '../../core/mirror.js';
 import { ask, closeModal, dragDef, methodGridHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
-import { K_CAT_SELF, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_OTHERS, MSG_NEW_SELF, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
+import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
@@ -110,8 +110,8 @@ function descSuggest(type) {
   return kSortDescriptions(Object.keys(seen), seen);
 }
 
-// ── רישום — בשלבים, כמו בבנק (core/steps.js): הפלוס שואל הכנסה, צדקה לאחרים או צדקה אישית (add-open) ⟵ הפירוט ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
-// ואחריו, במסך נפרד, גרירת המטבע — והיא הרישום עצמו ──
+// ── רישום — בשלבים, כמו בבנק (core/steps.js): הפלוס שואל הכנסה או צדקה (add-open) ⟵ הפירוט ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
+// ואחריו, במסך נפרד, גרירת המטבע — והיא הרישום עצמו; ובצדקה מסמנים שם לאחרים או אישי ──
 function isInc(d) { return d.type === 'income'; }
 // הנרשמים ביותר — בעיגולים, והבאים אחריהם ברשימה; ההקלדה מסננת את כולם
 function descItems(d, q) {
@@ -177,13 +177,18 @@ var REC = {
     return [Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' }), ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })];
   },
   save: function (d) {
+    if (!isInc(d) && d.catOf !== d.description) { d.category = lastCat(d.description); d.catOf = d.description; }
     view.flow = d.type; view.draft = d; view.screen = 'slide';
     return Promise.resolve(true).then(function (v) { setTimeout(shell.kRender, 0); return v; });
   }
 };
-function recOf(d) { return Object.assign({ title: isInc(d) ? MSG_NEW_INCOME : d.category === K_CAT_SELF ? MSG_NEW_SELF : MSG_NEW_OTHERS }, REC); }
-// category — של צדקה בלבד
-function flowStart(type, category) { var d = { type: type, amount: null, description: '', method: '', category: category || '', entry_date: dayToday() }; stepsOpen(recOf(d), d); }
+// לאחרים או אישי — כמו ברישום האחרון באותו פירוט, ובלעדיו לאחרים
+function lastCat(desc) {
+  var l = kLive(MIRROR.k_entries).filter(function (r) { return r.type === 'tzedakah' && r.category && (r.description || '').trim() === desc; });
+  return l.length ? l.reduce(function (a, b) { return b.updated_at > a.updated_at ? b : a; }).category : CAT_LIST[0];
+}
+function recOf(d) { return Object.assign({ title: isInc(d) ? MSG_NEW_INCOME : MSG_NEW_TZEDAKAH }, REC); }
+function flowStart(type) { var d = { type: type, amount: null, description: '', method: '', category: '', entry_date: dayToday() }; stepsOpen(recOf(d), d); }
 // חזרה ממסך המטבע — לאישור, והפרטים כמו שמולאו
 function flowReopen() { stepsOpen(recOf(view.draft), view.draft, 'sum'); }
 

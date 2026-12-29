@@ -11,7 +11,7 @@ import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } fr
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
          dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_OTHERS, MSG_ADD_SELF,
+import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
          MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
@@ -30,7 +30,7 @@ import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
 import { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
 import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
-import { coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
+import { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
 
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
@@ -208,11 +208,11 @@ var DOM_ACTIONS = {
   },
   // כפתורים ולא חלון שאלה — חלון השאלה נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה
   'add-open': function () {
-    openModal(MSG_NEW, '<div class="pick">' + [['income', '', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', CAT_LIST[0], 'asset-kupa', MSG_ADD_OTHERS], ['tzedakah', CAT_LIST[1], 'asset-kupa', MSG_ADD_SELF]].map(function (x) {
-      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '" data-cat="' + esc(x[1]) + '"><span class="pi">' + assetIcon(x[2]) + '</span>' + esc(x[3]) + '</button>';
+    openModal(MSG_NEW, '<div class="pick">' + [['income', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', 'asset-kupa', MSG_ADD_TZEDAKAH]].map(function (x) {
+      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '"><span class="pi">' + assetIcon(x[1]) + '</span>' + esc(x[2]) + '</button>';
     }).join('') + '</div>', '');
   },
-  'add-pick': function (el) { var t = el.dataset.id, c = el.dataset.cat; closeModal(); flowStart(t, c); },
+  'add-pick': function (el) { var t = el.dataset.id; closeModal(); flowStart(t); },
   'month-prev': function () {
     var p = prevMonthOf(view.monthKey);
     if (p) { view.monthKey = p.key; view.screen = 'month'; kRender(); }
@@ -241,6 +241,7 @@ var DOM_ACTIONS = {
     if (m) { view.monthKey = m.key; view.screen = 'month'; kRender(); }
   },
   // ממסך המטבע — חזרה לאישור
+  'coin-cat': function (el) { coinCat(el); },
   'flow-back': function () { view.screen = 'month'; kRender(); flowReopen(); },
   'method-pick': function (el) { methodPick(el); },
   // הרקע ו-Escape עונים «לא», והכפתורים הם המסלול היחיד שעונה «כן».

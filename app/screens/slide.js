@@ -1,7 +1,7 @@
 // app/screens/slide.js — מסך אישור המטבע
 import { newClientId } from '../../core/sync.js';
 import { esc, uiHold, uiNoDialog } from '../../core/ui.js';
-import { MSG_SLIDE_KUPA, MSG_SLIDE_SUB, MSG_SLIDE_WALLET } from '../constants.js';
+import { CAT_LIST, MSG_SLIDE_KUPA, MSG_SLIDE_SUB, MSG_SLIDE_WALLET } from '../constants.js';
 import { shell, view } from '../state.js';
 import { assetIcon, localPut, money, monthKeyOf, pushSoon, signed } from '../domain.js';
 
@@ -14,10 +14,20 @@ function slideScreenHTML() {
     '<button class="back bk" data-act="flow-back" aria-label="חזרה">›</button>' +
     '<div class="ttl">' + esc(isInc ? MSG_SLIDE_WALLET : MSG_SLIDE_KUPA) + '</div>' +
     '<div class="sub">' + esc(MSG_SLIDE_SUB) + '</div>' +
+    (isInc ? '' : '<div class="det-seg slide-cat" role="radiogroup" aria-label="קטגוריה">' + CAT_LIST.map(function (x) {
+      var on = x === view.draft.category;
+      return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="coin-cat" data-id="' + esc(x) + '">' + esc(x) + '</button>';
+    }).join('') + '</div>') +
     '<div class="target ' + (isInc ? 'wide' : 'narrow') + '" id="slide-target">' +
     assetIcon(isInc ? 'asset-wallet' : 'asset-kupa') + '</div>' +
     '<div class="coin" id="coin" data-coin><span class="ring"></span>' +
     (view.draft.amount < 0 ? signed(view.draft.amount) : money(view.draft.amount)) + '</div></div>';
+}
+
+// לאחרים או אישי — מסומן במקום, והמטבע אינו זז
+function coinCat(el) {
+  view.draft.category = el.dataset.id;
+  el.parentElement.querySelectorAll('button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
 }
 
 // המטבע מתחיל מעל היעד — הוא נופל לתוכו, וגרירה כלפי מעלה אינה תנועה שמישהו מצפה לה.
@@ -192,4 +202,4 @@ function flowCommit() {
   shell.kRender();
 }
 
-export { coinDown, coinMove, coinUp, coinWire, slideScreenHTML };
+export { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML };
