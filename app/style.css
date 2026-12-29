@@ -271,10 +271,9 @@ main > .foot{margin-top:auto}
 .slide{position:fixed;inset:0;z-index:var(--z-6);background:var(--bg);
   display:flex;flex-direction:column;align-items:center}
 .slide .ttl{font-size:var(--fs-5);font-weight:500;color:var(--text);margin-top:var(--sp-7)}
-.slide .sub{font-size:var(--fs-3);color:var(--text-2);margin-top:var(--sp-4)}
 .slide .bk{position:absolute;inset-block-start:var(--sp-6);inset-inline-start:var(--sp-6)}
 /* לאחרים או אישי — הבורר של הפירוט, מעל המטבע */
-.slide .slide-cat{display:flex;width:230px;margin:var(--sp-6) 0 0}
+.slide .slide-cat{--y:0;display:flex;position:absolute;top:var(--y);transform:translateY(-50%);width:230px;margin:0}
 /* היעד מתחת למטבע — גרירה כלפי מטה היא התנועה הטבעית, ויעד שמעליו מכוסה ביד הגוררת. */
 .target{margin-top:auto;margin-bottom:var(--sp-7)}
 /* שני הרוחבים הם מידות שני הציורים — הארנק רחב מהקופה — ואינם דרגות בסולם. */
@@ -282,7 +281,7 @@ main > .foot{margin-top:auto}
 .target.narrow{width:230px}
 /* הגרירה כותבת את --x ו---y ב-setProperty, והכלל הזה הוא היחיד שקורא אותם. */
 .coin{--x:0;--y:0;left:var(--x);top:var(--y);-webkit-user-select:none;user-select:none;
-  position:absolute;width:150px;height:150px;border-radius:var(--r-7);
+  position:absolute;width:130px;height:130px;border-radius:var(--r-7);
   background:var(--peach-2);display:flex;align-items:center;justify-content:center;
   color:var(--on-dark);font-size:var(--fs-6);font-weight:500;touch-action:none;cursor:grab;
   box-shadow:var(--shadow-lg)}

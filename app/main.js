@@ -9,7 +9,7 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
-         dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
+         dragUp, esc, lookupList, lookupSeed, methodPick, PAY_METHODS, payExtra, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
 import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
          MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
@@ -264,8 +264,8 @@ var DOM_ACTIONS = {
       '<input id="e-desc" type="text" autocomplete="off" value="' +
       esc(r.description || '') + '"></div>' +
       datePairHTML('e', r.entry_date) +
-      entrySelectHTML('e-method', 'אופן', r.type === 'income'
-        ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), r.method) +
+      entrySelectHTML('e-method', 'אמצעי תשלום', PAY_METHODS.concat(payExtra(r.type === 'income'
+        ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT))), r.method) +
       (r.type === 'income' ? '' : entrySelectHTML('e-cat', 'קטגוריה', CAT_LIST, r.category)) +
       '</div>',
       '<button class="btn ghost" data-act="modal-close">ביטול</button>' +

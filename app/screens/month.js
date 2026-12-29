@@ -2,7 +2,7 @@
 import { MSG_DELETE, dayIso, dayNoon, dayToday, readNum } from '../../core/util.js';
 import { idEq } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, closeModal, dragDef, methodGridHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
+import { ask, closeModal, dragDef, payMethodsHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
 import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
@@ -140,8 +140,7 @@ var ST_METHOD = {
   // הרשת של הליבה — עיגול ובו אייקון האמצעי, והשם מתחתיו; הערך בשדה הנסתר f-method.
   html: function (d) {
     return '<input type="hidden" id="f-method" value="' + esc(d.method) + '">' +
-      methodGridHTML({ target: 'f-method', list: isInc(d) ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), cur: d.method, label: 'אמצעי תשלום',
-        ico: function (l) { return icon(methodIcon(l)); } });
+      payMethodsHTML({ target: 'f-method', cur: d.method, extra: isInc(d) ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), ico: function (l) { return icon(methodIcon(l)); } });
   },
   read: function (d) { d.method = kQ('#f-method').value; },
   check: function (d) { if (d.method) return true; stepsBad(MSG_PICK_METHOD); return false; },

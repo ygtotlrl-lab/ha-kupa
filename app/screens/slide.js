@@ -1,7 +1,7 @@
 // app/screens/slide.js — מסך אישור המטבע
 import { newClientId } from '../../core/sync.js';
 import { esc, uiHold, uiNoDialog } from '../../core/ui.js';
-import { CAT_LIST, MSG_SLIDE_KUPA, MSG_SLIDE_SUB, MSG_SLIDE_WALLET } from '../constants.js';
+import { CAT_LIST, MSG_SLIDE_KUPA, MSG_SLIDE_WALLET } from '../constants.js';
 import { shell, view } from '../state.js';
 import { assetIcon, localPut, money, monthKeyOf, pushSoon, signed } from '../domain.js';
 
@@ -13,8 +13,7 @@ function slideScreenHTML() {
   return '<div class="slide" id="slide">' +
     '<button class="back bk" data-act="flow-back" aria-label="חזרה">›</button>' +
     '<div class="ttl">' + esc(isInc ? MSG_SLIDE_WALLET : MSG_SLIDE_KUPA) + '</div>' +
-    '<div class="sub">' + esc(MSG_SLIDE_SUB) + '</div>' +
-    (isInc ? '' : '<div class="det-seg slide-cat" role="radiogroup" aria-label="קטגוריה">' + CAT_LIST.map(function (x) {
+    (isInc ? '' : '<div class="det-seg slide-cat" id="slide-cat" role="radiogroup" aria-label="קטגוריה">' + CAT_LIST.map(function (x) {
       var on = x === view.draft.category;
       return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="coin-cat" data-id="' + esc(x) + '">' + esc(x) + '</button>';
     }).join('') + '</div>') +
@@ -30,10 +29,11 @@ function coinCat(el) {
   el.parentElement.querySelectorAll('button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
 }
 
+var COIN_R = 65; // חצי הרוחב של .coin
 // המטבע מתחיל מעל היעד — הוא נופל לתוכו, וגרירה כלפי מעלה אינה תנועה שמישהו מצפה לה.
 function coinHome() {
   var b = COIN.tgt.getBoundingClientRect();
-  return { x: window.innerWidth / 2 - 75, y: Math.max(0, b.top - 190) };
+  return { x: window.innerWidth / 2 - COIN_R, y: Math.max(0, b.top - 2 * COIN_R - 40) };
 }
 
 // המיקום נכתב למשתני CSS — הכלל של .coin קורא אותם.
@@ -46,7 +46,10 @@ function coinWire() {
   var c = document.getElementById('coin'), t = document.getElementById('slide-target');
   if (!c || !t) { uiNoDialog('coinWire', 'coin'); return; }
   COIN.el = c; COIN.tgt = t; COIN.on = false;
-  coinAt(coinHome());
+  var h = coinHome(), s = document.getElementById('slide-cat');
+  coinAt(h);
+  // הבורר — באמצע הרווח שבין הכותרת למטבע
+  if (s) s.style.setProperty('--y', (document.querySelector('.slide .ttl').getBoundingClientRect().bottom + h.y) / 2 + 'px');
 }
 
 // הערך המוחזר עוצר את גרירת הרשימה — אירוע של המטבע אינו ממשיך אליה.
@@ -170,7 +173,7 @@ function confetti() {
 function coinSwallow() {
   var c = COIN.el, b = COIN.tgt.getBoundingClientRect();
   c.classList.add('settle');
-  coinAt({ x: b.left + b.width / 2 - 75, y: b.top });
+  coinAt({ x: b.left + b.width / 2 - COIN_R, y: b.top });
   setTimeout(function () {
     c.classList.remove('settle', 'over');
     c.classList.add('swallow');
