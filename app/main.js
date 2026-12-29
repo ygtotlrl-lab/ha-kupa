@@ -11,15 +11,15 @@ import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } fr
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
          dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT,
-         MSG_EDIT, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
+import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
+         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
 import { STEPS_ACTIONS } from '../core/steps.js';
-import { kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
+import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
          kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
          soEnsureThroughNow } from './domain.js';
@@ -206,7 +206,13 @@ var DOM_ACTIONS = {
     w.dataset.tab = view.detTab;
     w.querySelectorAll('.det-seg button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   },
-  'add-open': function () { flowStart(); },
+  // שני כפתורים ולא חלון שאלה — חלון השאלה נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה
+  'add-open': function () {
+    openModal(MSG_NEW, '<div class="pick">' + [['income', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', 'asset-kupa', MSG_ADD_TZEDAKAH]].map(function (x) {
+      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '"><span class="pi">' + assetIcon(x[1]) + '</span>' + esc(x[2]) + '</button>';
+    }).join('') + '</div>', '');
+  },
+  'add-pick': function (el) { var t = el.dataset.id; closeModal(); flowStart(t); },
   'month-prev': function () {
     var p = prevMonthOf(view.monthKey);
     if (p) { view.monthKey = p.key; view.screen = 'month'; kRender(); }

@@ -5,14 +5,14 @@ import { MIRROR } from '../../core/mirror.js';
 import { ask, closeModal, dragDef, methodGridHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
-import { CAT_LIST, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
+import { CAT_LIST, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
-         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT, MSG_PICK_KIND, MSG_PICK_CAT } from '../constants.js';
+         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT, MSG_PICK_CAT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
 import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
-import { assetIcon, chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
+import { chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
          kSortDescriptions, kSortEntries, localPut, money, monthByKey, monthGreg,
          monthRows, proofDue, proofOf, proofValid, pushSoon, signed, splitHTML } from '../domain.js';
 
@@ -110,7 +110,7 @@ function descSuggest(type) {
   return kSortDescriptions(Object.keys(seen), seen);
 }
 
-// ── רישום — בשלבים, כמו בבנק (core/steps.js): מה לרשום ⟵ הפירוט ⟵ הקטגוריה (בצדקה) ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
+// ── רישום — בשלבים, כמו בבנק (core/steps.js): הפלוס שואל הכנסה או צדקה (add-open) ⟵ הפירוט ⟵ הקטגוריה (בצדקה) ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
 // ואחריו, במסך נפרד, גרירת המטבע — והיא הרישום עצמו ──
 function isInc(d) { return d.type === 'income'; }
 // הנרשמים ביותר — בעיגולים, והבאים אחריהם ברשימה; ההקלדה מסננת את כולם
@@ -121,19 +121,8 @@ function descListHTML(d, q) {
   var l = descItems(d, q);
   return l.length ? stepsList([{ rows: l.map(function (x) { return { id: x, name: x, on: x === d.description }; }) }]) : '';
 }
-var ST_TYPE = {
-  title: 'מה לרשום?',
-  html: function (d) {
-    return stepsList([{ rows: [{ id: 'income', name: MSG_ADD_INCOME, ico: assetIcon('asset-wallet'), on: isInc(d) },
-                               { id: 'tzedakah', name: MSG_ADD_TZEDAKAH, ico: assetIcon('asset-kupa'), on: d.type === 'tzedakah' }] }]);
-  },
-  pick: function (d, id) { if (d.type !== id) { d.type = id; d.description = d.method = d.category = ''; if (id !== 'income' && d.amount !== null) d.amount = Math.abs(d.amount); } },
-  check: function (d) { if (d.type) return true; stepsBad(MSG_PICK_KIND); return false; },
-  chip: function (d) { return isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH; },
-  sum: function (d) { return [['סוג', isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH]]; }
-};
 var ST_DESC = {
-  next: true, to: 'לפירוט',
+  next: true,
   html: function (d) {
     return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) +
       stepsField('פירוט', '<input id="f-desc" type="search" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
@@ -190,19 +179,20 @@ var ST_MORE = {
 function amtText(v) { return v < 0 ? '−' + money(-v) : money(v); }
 function hebText(iso) { var h = kHeb(iso); return h ? hebDayLabel(h.day) + ' ' + h.monthName : ''; }
 var REC = {
-  title: 'רישום חדש', okLab: 'המשך לאישור',
+  okLab: 'המשך לאישור',
   steps: function (d) {
     var inc = isInc(d);
-    return [ST_TYPE, Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' })].concat(inc ? [] : [ST_CAT], [ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })]);
+    return [Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' })].concat(inc ? [] : [ST_CAT], [ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })]);
   },
   save: function (d) {
     view.flow = d.type; view.draft = d; view.screen = 'slide';
     return Promise.resolve(true).then(function (v) { setTimeout(shell.kRender, 0); return v; });
   }
 };
-function flowStart() { stepsOpen(REC, { type: '', amount: null, description: '', method: '', category: '', entry_date: dayToday() }); }
+function recOf(d) { return Object.assign({ title: isInc(d) ? MSG_NEW_INCOME : MSG_NEW_TZEDAKAH }, REC); }
+function flowStart(type) { var d = { type: type, amount: null, description: '', method: '', category: '', entry_date: dayToday() }; stepsOpen(recOf(d), d); }
 // חזרה ממסך המטבע — לאישור, והפרטים כמו שמולאו
-function flowReopen() { stepsOpen(REC, view.draft, 'sum'); }
+function flowReopen() { stepsOpen(recOf(view.draft), view.draft, 'sum'); }
 
 function deductChkHTML(id, on) {
   return '<label class="fld chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') +
