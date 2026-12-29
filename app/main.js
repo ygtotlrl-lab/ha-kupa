@@ -11,7 +11,7 @@ import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } fr
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
          dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
+import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_OTHERS, MSG_ADD_SELF,
          MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
@@ -206,13 +206,13 @@ var DOM_ACTIONS = {
     w.dataset.tab = view.detTab;
     w.querySelectorAll('.det-seg button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   },
-  // שני כפתורים ולא חלון שאלה — חלון השאלה נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה
+  // כפתורים ולא חלון שאלה — חלון השאלה נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה
   'add-open': function () {
-    openModal(MSG_NEW, '<div class="pick">' + [['income', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', 'asset-kupa', MSG_ADD_TZEDAKAH]].map(function (x) {
-      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '"><span class="pi">' + assetIcon(x[1]) + '</span>' + esc(x[2]) + '</button>';
+    openModal(MSG_NEW, '<div class="pick">' + [['income', '', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', CAT_LIST[0], 'asset-kupa', MSG_ADD_OTHERS], ['tzedakah', CAT_LIST[1], 'asset-kupa', MSG_ADD_SELF]].map(function (x) {
+      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '" data-cat="' + esc(x[1]) + '"><span class="pi">' + assetIcon(x[2]) + '</span>' + esc(x[3]) + '</button>';
     }).join('') + '</div>', '');
   },
-  'add-pick': function (el) { var t = el.dataset.id; closeModal(); flowStart(t); },
+  'add-pick': function (el) { var t = el.dataset.id, c = el.dataset.cat; closeModal(); flowStart(t, c); },
   'month-prev': function () {
     var p = prevMonthOf(view.monthKey);
     if (p) { view.monthKey = p.key; view.screen = 'month'; kRender(); }
