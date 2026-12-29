@@ -7,7 +7,7 @@ import { ask, closeModal, dragDef, methodGridHTML, methodIcon, esc, lookupDragAp
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
 import { CAT_LIST, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
-         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
+         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT, MSG_PICK_KIND, MSG_PICK_CAT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
 import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { shell, view } from '../state.js';
@@ -128,11 +128,12 @@ var ST_TYPE = {
                                { id: 'tzedakah', name: MSG_ADD_TZEDAKAH, ico: assetIcon('asset-kupa'), on: d.type === 'tzedakah' }] }]);
   },
   pick: function (d, id) { if (d.type !== id) { d.type = id; d.description = d.method = d.category = ''; if (id !== 'income' && d.amount !== null) d.amount = Math.abs(d.amount); } },
+  check: function (d) { if (d.type) return true; stepsBad(MSG_PICK_KIND); return false; },
   chip: function (d) { return isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH; },
   sum: function (d) { return [['סוג', isInc(d) ? MSG_ADD_INCOME : MSG_ADD_TZEDAKAH]]; }
 };
 var ST_DESC = {
-  next: true,
+  next: true, to: 'לפירוט',
   html: function (d) {
     return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) +
       stepsField('פירוט', '<input id="f-desc" type="text" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
@@ -146,14 +147,15 @@ var ST_DESC = {
   sum: function (d) { return [['פירוט', d.description]]; }
 };
 var ST_CAT = {
-  title: 'איזו צדקה?',
+  title: 'איזו צדקה?', to: 'לקטגוריה',
   html: function (d) { return stepsList([{ rows: CAT_LIST.map(function (x) { return { id: x, name: x, on: d.category === x }; }) }]); },
   pick: function (d, id) { d.category = id; },
+  check: function (d) { if (d.category) return true; stepsBad(MSG_PICK_CAT); return false; },
   chip: function (d) { return d.category; },
   sum: function (d) { return [['קטגוריה', d.category]]; }
 };
 var ST_METHOD = {
-  title: 'באיזה אופן?',
+  title: 'באיזה אופן?', to: 'לאופן',
   // הרשת של הליבה — עיגול ובו אייקון האמצעי, והשם מתחתיו; הערך בשדה הנסתר f-method.
   html: function (d) {
     return '<input type="hidden" id="f-method" value="' + esc(d.method) + '">' +
@@ -166,6 +168,7 @@ var ST_METHOD = {
   sum: function (d) { return [['אופן', d.method]]; }
 };
 var ST_MORE = {
+  to: 'לבחירת סכום',
   html: function (d) {
     return stepsField('כמה?', '<input id="f-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="' + esc(d.amount === null ? '' : String(Math.abs(d.amount))) + '">') +
       // במקלדת המספרים אין מינוס — הסימון הוא שהופך את הסכום לניכוי.
