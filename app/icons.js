@@ -30,7 +30,7 @@ var PATHS = {
   amount:   '<path d="M12 3v18"/><path d="M7 8h7a3 3 0 0 1 0 6H7"/>',
   desc:     '<path d="M5 6h14M5 11h14M5 16h9"/>',
   method:   '<path d="M3 7h18v10H3z"/><path d="M3 11h18"/>',
-  date:     '<path d="M4 6h16v14H4z"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  date:     '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   category: '<path d="M4 5h7l2 3h7v11H4z"/>',
   // אמצעי התשלום — השמות שהרשת של הליבה קוראת (methodIcon)
   cards:    '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.8" r="2.1"/><path d="M5.9 16.2c.7-1.4 1.8-2.1 3.1-2.1s2.4.7 3.1 2.1"/><path d="M14.6 10h3.9M14.6 13.6h2.6"/>',
