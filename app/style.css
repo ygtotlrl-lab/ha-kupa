@@ -273,6 +273,7 @@ main > .foot{margin-top:auto}
 .slide .ttl{font-size:var(--fs-5);font-weight:500;color:var(--text);margin-top:var(--sp-7)}
 .slide .bk{position:absolute;inset-block-start:var(--sp-6);inset-inline-start:var(--sp-6)}
 /* לאחרים או אישי — הבורר של הפירוט, מעל המטבע */
+.steps .slide-cat{display:flex;margin:0 0 28px}
 .slide .slide-cat{--y:0;display:flex;position:absolute;top:var(--y);transform:translateY(-50%);width:230px;margin:0}
 /* היעד מתחת למטבע — גרירה כלפי מטה היא התנועה הטבעית, ויעד שמעליו מכוסה ביד הגוררת. */
 .target{margin-top:auto;margin-bottom:var(--sp-7)}

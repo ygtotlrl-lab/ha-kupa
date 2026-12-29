@@ -1,5 +1,5 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
-import { MSG_DELETE, MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
+import { MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
          netTimeout } from '../core/util.js';
 import { eraKeys, idEq, newClientId, pendCount, runSave, sbWatch } from '../core/sync.js';
 
@@ -9,16 +9,16 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
-         dragUp, esc, lookupList, lookupSeed, methodPick, PAY_METHODS, payExtra, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
+         dragUp, esc, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
-         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
+import { CAT_LIST, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
+         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
-import { STEPS_ACTIONS, stepsDates, stepsDress, stepsField, stepsForm } from '../core/steps.js';
+import { STEPS_ACTIONS } from '../core/steps.js';
 import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
          kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
@@ -26,8 +26,8 @@ import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
 import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
 import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
-import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
-import { deductAmount, deductChkHTML, entryById, entryMethodsHTML, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
+import { DATEPAIR_ACTIONS } from '../core/datepair.js';
+import { entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
 import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
 import { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
@@ -185,17 +185,6 @@ function kRender() {
   shellBare(false);
 }
 
-// ערך שירד מהרשימה בהגדרות נשאר אפשרות בעורך, ותנועה בלי ערך מקבלת אפשרות ריקה —
-// בלעדיהם הבחירה הראשונה הייתה נבחרת, והשמירה דורסת את הקיים בשקט.
-function entrySelectHTML(id, label, list, cur) {
-  var opts = list.indexOf(cur || '') < 0 ? [cur || ''].concat(list) : list;
-  return '<div class="fld"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '">' +
-    opts.map(function (x) {
-      return '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' +
-             esc(x) + '</option>';
-    }).join('') + '</select></div>';
-}
-
 // ── מפת הפעולות ──
 // מטפל שממתין לכתיבה מחזיר את ההבטחה — הניתוב מנטרל את הכפתור עד שהסתיימה.
 var DOM_ACTIONS = {
@@ -251,52 +240,7 @@ var DOM_ACTIONS = {
   'alert-close':         function (el) { alertClose(el); },
   // לחיצה על תנועה פותחת עורך ולא מוחקת — מסלול שמחיקתו היא הלחיצה היחידה מוחק על טעות.
   // העורך מציג כל שדה שהרישום קובע — שדה שאינו בעורך אינו נראה בשום מקום, ותיקונו היה מחיקה ורישום מחדש.
-  'entry-menu': function (el) {
-    var r = entryById(el.dataset.id);
-    if (!r) { uiNoDialog('entry-menu', el.dataset.id); return; }
-    openModal(MSG_EDIT + ' · ' + r.description,
-      '<div data-ks>' + stepsForm(
-      stepsField('כמה שולם?', '<input id="e-amt" data-amt type="text" inputmode="decimal" autocomplete="off" value="' +
-      esc(Math.abs(+r.amount || 0)) + '">') +
-      (r.type === 'income' ? deductChkHTML('e-deduct', +r.amount < 0) : '') +
-      stepsField('פירוט', '<input id="e-desc" type="text" autocomplete="off" value="' + esc(r.description || '') + '">') +
-      stepsDates(datePairHTML('e', r.entry_date)) +
-      (r.type === 'income' ? '' : entrySelectHTML('e-cat', 'קטגוריה', CAT_LIST, r.category)) +
-      '<input type="hidden" id="e-method" value="' + esc(r.method || '') + '">' + entryMethodsHTML('e-method', r.method, r.type === 'income')) +
-      '</div>',
-      '<button class="btn ghost" data-act="modal-close">ביטול</button>' +
-      '<button class="btn ghost" data-act="entry-del" data-id="' + esc(r.client_id) +
-      '">' + esc(MSG_DELETE) + '</button>' +
-      '<button class="btn" data-act="entry-save" data-id="' + esc(r.client_id) +
-      '" data-ksave>' + icon('save') + 'שמירה</button>');
-    stepsDress(document.getElementById('modal'));
-  },
-  'entry-save': function (el) {
-    var a = kQ('#e-amt'), ds = kQ('#e-desc'), dt = kQ('#e-date');
-    if (!a || !ds || !dt) { uiNoDialog('entry-save', 'e-amt'); return; }
-    var r = entryById(el.dataset.id);
-    if (!r) { uiNoDialog('entry-save', el.dataset.id); return; }
-    var v = readNum(a, null), txt = ds.value.trim(), day = dt.value;
-    if (r.type === 'income') v = deductAmount(v, kQ('#e-deduct'));
-    if (v === null || (r.type !== 'income' && v <= EPS) || Math.abs(v) <= EPS) {
-      toast(MSG_NEED_AMOUNT, 4000, 'warn'); return;
-    }
-    if (!txt) { toast(MSG_NEED_DESC, 4000, 'warn'); return; }
-    var me = kQ('#e-method'), ca = kQ('#e-cat');
-    return runSave(function () {
-      r.amount = v; r.description = txt;
-      if (day) r.entry_date = day;
-      if (me) r.method = me.value;
-      if (ca) r.category = ca.value;
-      r.updated_at = Date.now();
-      localPut('k_entries', r);
-      pushSoon();
-      closeModal();
-      kRender();
-      return Promise.resolve();
-    }, MSG_SAVED_LOCAL);
-  },
-  'entry-del': function (el) { return entryDelete(el.dataset.id); },
+  'entry-menu': function (el) { entryEdit(el.dataset.id); },
   'entry-undo': function () { entryUndo(); },
   'order-add': function () {
     openModal(MSG_ORDER_NEW, orderFormHTML(null),

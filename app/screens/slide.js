@@ -13,19 +13,23 @@ function slideScreenHTML() {
   return '<div class="slide" id="slide">' +
     '<button class="back bk" data-act="flow-back" aria-label="חזרה">›</button>' +
     '<div class="ttl">' + esc(isInc ? MSG_SLIDE_WALLET : MSG_SLIDE_KUPA) + '</div>' +
-    (isInc ? '' : '<div class="det-seg slide-cat" id="slide-cat" role="radiogroup" aria-label="קטגוריה">' + CAT_LIST.map(function (x) {
-      var on = x === view.draft.category;
-      return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="coin-cat" data-id="' + esc(x) + '">' + esc(x) + '</button>';
-    }).join('') + '</div>') +
+    (isInc ? '' : catSegHTML(view.draft.category, 'slide-cat')) +
     '<div class="target ' + (isInc ? 'wide' : 'narrow') + '" id="slide-target">' +
     assetIcon(isInc ? 'asset-wallet' : 'asset-kupa') + '</div>' +
     '<div class="coin" id="coin" data-coin><span class="ring"></span>' +
     (view.draft.amount < 0 ? signed(view.draft.amount) : money(view.draft.amount)) + '</div></div>';
 }
 
-// לאחרים או אישי — מסומן במקום, והמטבע אינו זז
+// לאחרים או אישי — על מסך המטבע ובעריכה; מסומן במקום, והמטבע אינו זז
+function catSegHTML(cur, id) {
+  return '<div class="det-seg slide-cat"' + (id ? ' id="' + id + '"' : '') + ' role="radiogroup" aria-label="קטגוריה">' + CAT_LIST.map(function (x) {
+    var on = x === cur;
+    return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="coin-cat" data-id="' + esc(x) + '">' + esc(x) + '</button>';
+  }).join('') + '</div>';
+}
 function coinCat(el) {
-  view.draft.category = el.dataset.id;
+  var h = document.getElementById('f-cat');
+  if (h) h.value = el.dataset.id; else view.draft.category = el.dataset.id;
   el.parentElement.querySelectorAll('button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
 }
 
@@ -205,4 +209,4 @@ function flowCommit() {
   shell.kRender();
 }
 
-export { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML };
+export { catSegHTML, coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML };

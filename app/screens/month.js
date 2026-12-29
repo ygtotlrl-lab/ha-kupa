@@ -1,15 +1,16 @@
 // app/screens/month.js — מסך החודש ותהליך הרישום
-import { MSG_DELETE, dayIso, dayNoon, dayToday, readNum } from '../../core/util.js';
-import { idEq } from '../../core/sync.js';
+import { MSG_SAVED_LOCAL, MSG_DELETE, dayIso, dayNoon, dayToday, readNum } from '../../core/util.js';
+import { runSave, idEq } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, closeModal, dragDef, payMethodsHTML, methodIcon, esc, lookupDragApply, lookupList, openModal, toast,
+import { ask, dragDef, payMethodsHTML, methodIcon, esc, lookupDragApply, lookupList, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
 import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
-import { stepsDates, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { catSegHTML } from './slide.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
 import { chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
@@ -215,13 +216,43 @@ function entryById(id) {
   return null;
 }
 
-function entryDelete(id) {
+// עריכת רישום — אותם עמודים כמו בהוספה, זה מתחת לזה: הסכום והתאריך · הפירוט · לאחרים או אישי (בצדקה) · האמצעי
+var ED_DESC = {
+  title: '',
+  html: function (d) { return stepsField('פירוט', '<input id="f-desc" type="text" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">'); },
+  read: ST_DESC.read, check: ST_DESC.check
+};
+var ED_CAT = {
+  title: '',
+  html: function (d) {
+    return isInc(d) ? '' : '<input type="hidden" id="f-cat" value="' + esc(d.category) + '">' + catSegHTML(d.category);
+  },
+  read: function (d) { var c = kQ('#f-cat'); if (c) d.category = c.value; }
+};
+function entryEdit(id) {
   var r = entryById(id);
-  closeModal();
-  if (!r) { uiNoDialog('entryDelete', id); return Promise.resolve(); }
+  if (!r) { uiNoDialog('entryEdit', id); return; }
+  stepsEdit({
+    title: r.type === 'income' ? 'עריכת הכנסה' : 'עריכת צדקה', page: r.type === 'income' ? 'פרטי ההכנסה' : 'פרטי הצדקה', parts: [ST_MORE, ED_DESC, ED_CAT, ST_METHOD],
+    chips: function () { return [r.description]; },
+    save: function (d) {
+      var ok = false;
+      return runSave(function () {
+        Object.assign(r, { amount: d.amount, description: d.description, entry_date: d.entry_date, method: d.method, category: d.category, updated_at: Date.now() });
+        localPut('k_entries', r);
+        pushSoon();
+        shell.kRender();
+        ok = true;
+        return Promise.resolve();
+      }, MSG_SAVED_LOCAL).then(function () { return ok; });
+    },
+    del: function () { return entryDelete(r); }
+  }, { type: r.type, amount: +r.amount, description: r.description || '', entry_date: r.entry_date, method: r.method || '', category: r.category || '' });
+}
+function entryDelete(r) {
   return ask(MSG_DELETE, MSG_DEL_PRE + r.description + ' ' + money(r.amount) + MSG_DEL_POST,
              MSG_DELETE, null, null, true).then(function (yes) {
-    if (!yes) return;
+    if (!yes) return false;
     var copy = JSON.parse(JSON.stringify(r));
     kKill('k_entries', r);
     UNDO.row = copy;
@@ -229,6 +260,7 @@ function entryDelete(id) {
     UNDO.timer = setTimeout(function () { UNDO.row = null; pushSoon(); }, 5000);
     shell.kRender();
     toast(MSG_DELETED + ' · ' + MSG_UNDO, 5000, 'good');
+    return true;
   });
 }
 
@@ -243,4 +275,4 @@ function entryUndo() {
   shell.kRender();
 }
 
-export { deductAmount, deductChkHTML, entryById, entryMethodsHTML, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML };
+export { entryById, entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML };
