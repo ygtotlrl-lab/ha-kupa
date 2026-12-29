@@ -18,7 +18,7 @@ import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAK
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
-import { STEPS_ACTIONS } from '../core/steps.js';
+import { STEPS_ACTIONS, stepsDates, stepsDress, stepsField, stepsForm } from '../core/steps.js';
 import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
          kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
@@ -27,7 +27,7 @@ import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
 import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
 import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
-import { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
+import { deductAmount, deductChkHTML, entryById, entryMethodsHTML, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
 import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
 import { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
@@ -255,24 +255,21 @@ var DOM_ACTIONS = {
     var r = entryById(el.dataset.id);
     if (!r) { uiNoDialog('entry-menu', el.dataset.id); return; }
     openModal(MSG_EDIT + ' · ' + r.description,
-      '<div data-ks>' +
-      '<div class="fld"><label for="e-amt">סכום</label>' +
-      '<input id="e-amt" data-amt type="text" inputmode="decimal" autocomplete="off" value="' +
-      esc(Math.abs(+r.amount || 0)) + '"></div>' +
+      '<div data-ks>' + stepsForm(
+      stepsField('כמה שולם?', '<input id="e-amt" data-amt type="text" inputmode="decimal" autocomplete="off" value="' +
+      esc(Math.abs(+r.amount || 0)) + '">') +
       (r.type === 'income' ? deductChkHTML('e-deduct', +r.amount < 0) : '') +
-      '<div class="fld"><label for="e-desc">פירוט</label>' +
-      '<input id="e-desc" type="text" autocomplete="off" value="' +
-      esc(r.description || '') + '"></div>' +
-      datePairHTML('e', r.entry_date) +
-      entrySelectHTML('e-method', 'אמצעי תשלום', PAY_METHODS.concat(payExtra(r.type === 'income'
-        ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT))), r.method) +
+      stepsField('פירוט', '<input id="e-desc" type="text" autocomplete="off" value="' + esc(r.description || '') + '">') +
+      stepsDates(datePairHTML('e', r.entry_date)) +
       (r.type === 'income' ? '' : entrySelectHTML('e-cat', 'קטגוריה', CAT_LIST, r.category)) +
+      '<input type="hidden" id="e-method" value="' + esc(r.method || '') + '">' + entryMethodsHTML('e-method', r.method, r.type === 'income')) +
       '</div>',
       '<button class="btn ghost" data-act="modal-close">ביטול</button>' +
       '<button class="btn ghost" data-act="entry-del" data-id="' + esc(r.client_id) +
       '">' + esc(MSG_DELETE) + '</button>' +
       '<button class="btn" data-act="entry-save" data-id="' + esc(r.client_id) +
       '" data-ksave>' + icon('save') + 'שמירה</button>');
+    stepsDress(document.getElementById('modal'));
   },
   'entry-save': function (el) {
     var a = kQ('#e-amt'), ds = kQ('#e-desc'), dt = kQ('#e-date');

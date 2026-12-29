@@ -9,7 +9,7 @@ import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
-import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { stepsDates, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
 import { chainOf, compCardHTML, detailRowHTML, footHTML, kHeb, kKill, kLive, kQ,
@@ -140,7 +140,7 @@ var ST_METHOD = {
   // הרשת של הליבה — עיגול ובו אייקון האמצעי, והשם מתחתיו; הערך בשדה הנסתר f-method.
   html: function (d) {
     return '<input type="hidden" id="f-method" value="' + esc(d.method) + '">' +
-      payMethodsHTML({ target: 'f-method', cur: d.method, extra: isInc(d) ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), ico: function (l) { return icon(methodIcon(l)); } });
+      entryMethodsHTML('f-method', d.method, isInc(d));
   },
   read: function (d) { d.method = kQ('#f-method').value; },
   check: function (d) { if (d.method) return true; stepsBad(MSG_PICK_METHOD); return false; },
@@ -152,7 +152,7 @@ var ST_MORE = {
   html: function (d) {
     return stepsField('כמה שולם?', '<input id="f-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="' + esc(d.amount === null ? '' : String(Math.abs(d.amount))) + '">') +
       // במקלדת המספרים אין מינוס — הסימון הוא שהופך את הסכום לניכוי.
-      (isInc(d) ? deductChkHTML('f-deduct', d.amount !== null && d.amount < 0) : '') + datePairHTML('f', d.entry_date);
+      (isInc(d) ? deductChkHTML('f-deduct', d.amount !== null && d.amount < 0) : '') + stepsDates(datePairHTML('f', d.entry_date));
   },
   read: function (d) {
     d.amount = readNum(kQ('#f-amount'), null);
@@ -191,6 +191,10 @@ function flowStart(type) { var d = { type: type, amount: null, description: '', 
 // חזרה ממסך המטבע — לאישור, והפרטים כמו שמולאו
 function flowReopen() { stepsOpen(recOf(view.draft), view.draft, 'sum'); }
 
+// רשת האמצעים — ברישום ובעריכה
+function entryMethodsHTML(target, cur, inc) {
+  return payMethodsHTML({ target: target, cur: cur, extra: inc ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), ico: function (l) { return icon(methodIcon(l)); } });
+}
 function deductChkHTML(id, on) {
   return '<label class="fld chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') +
          '><span>' + esc(MSG_DEDUCT_CHK) + '</span></label>';
@@ -239,4 +243,4 @@ function entryUndo() {
   shell.kRender();
 }
 
-export { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML };
+export { deductAmount, deductChkHTML, entryById, entryMethodsHTML, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML };
