@@ -9,7 +9,7 @@ import { CAT_LIST, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, MSG_DEDUC
          MSG_EMPTY_PRE, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_LIST } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
-import { STEP_ERR, stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { STEP_ERR, stepsFill, stepsName, stepsSug, stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsOpen } from '../../core/steps.js';
 import { catSegHTML } from './slide.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
@@ -96,8 +96,8 @@ function monthScreenHTML() {
 // אין לקרוא שדה מה-DOM אחרי מעבר מסך — האלמנט כבר אינו שם; הטיוטה מחזיקה את הערך.
 
 // הפירוטים הנרשמים ביותר בסוג הזה — הכנסה וצדקה הם שני אוצרות מילים, ורשימה מעורבת מציעה את מה שאינו שייך.
-// חמישה בפתיחה, ו«עוד אפשרויות» — עד שלושים; ההקלדה מסננת ברכיב המשותף.
-var DESC_SHOW = 5, DESC_MORE = 30;
+// חמישה בעיגולים, וכולם בהצעות שמתחת לשדה.
+var DESC_SHOW = 5;
 function descSuggest(type) {
   var seen = {}, l = kLive(MIRROR.k_entries), i, d;
   for (i = 0; i < l.length; i++) {
@@ -112,25 +112,17 @@ function descSuggest(type) {
 // ── רישום — בשלבים, כמו בבנק (core/steps.js): הפלוס שואל הכנסה או צדקה (add-open) ⟵ הפירוט ⟵ האופן ⟵ הסכום והתאריך ⟵ אישור;
 // ואחריו, במסך נפרד, גרירת המטבע — והיא הרישום עצמו; ובצדקה מסמנים שם לאחרים או אישי ──
 function isInc(d) { return d.type === 'income'; }
-// הנרשמים ביותר — בעיגולים, והבאים אחריהם ברשימה; ההקלדה מסננת את כולם
-function descItems(d, q) {
-  return descSuggest(d.type).filter(function (x) { return !q || x.indexOf(q) >= 0; }).slice(q ? 0 : DESC_SHOW, DESC_MORE);
-}
-function descListHTML(d, q) {
-  var l = descItems(d, q);
-  return l.length ? stepsList([{ rows: l.map(function (x) { return { id: x, name: x, on: x === d.description }; }) }]) : '';
-}
+// הנרשמים ביותר — בעיגולים, ומתחתם שדה הפירוט: טקסט חופשי, וההצעות — כל מה שנרשם באותו סוג
+function descWire(d) { stepsSug('f-desc', function () { return descSuggest(d.type).map(function (x) { return { name: x }; }); }); }
+function descField(d) { return stepsName('פירוט', 'f-desc', d.description); }
 var ST_DESC = {
-  next: true,
   html: function (d) {
-    return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) +
-      stepsField('פירוט', '<input id="f-desc" type="search" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">') +
-      '<div id="f-desc-list">' + descListHTML(d, '') + '</div>';
+    return stepsFaces(descSuggest(d.type).slice(0, DESC_SHOW).map(function (x) { return { id: x, name: x }; })) + descField(d);
   },
-  wire: function (el, d) { kQ('#f-desc').addEventListener('input', function () { kQ('#f-desc-list').innerHTML = descListHTML(d, this.value.trim()); }); },
+  wire: function (el, d) { descWire(d); },
   read: function (d) { d.description = kQ('#f-desc').value.trim(); },
   check: function (d) { if (d.description) return true; stepsBad(STEP_ERR.fld('פירוט'), 'f-desc'); return false; },
-  pick: function (d, id) { d.description = id; },
+  pick: function (d, id) { stepsFill('f-desc', id); return false; },
   chip: function (d) { return d.description; },
   sum: function (d) { return [['פירוט', d.description]]; }
 };
@@ -217,7 +209,7 @@ function entryById(id) {
 // עריכת רישום — אותם עמודים כמו בהוספה, זה מתחת לזה: הסכום והתאריך · הפירוט · לאחרים או אישי (בצדקה) · האמצעי
 var ED_DESC = {
   title: '',
-  html: function (d) { return stepsField('פירוט', '<input id="f-desc" type="text" autocomplete="off" placeholder=" " value="' + esc(d.description) + '">'); },
+  html: descField, wire: ST_DESC.wire,
   read: ST_DESC.read, check: ST_DESC.check
 };
 var ED_CAT = {
