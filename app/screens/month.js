@@ -2,12 +2,12 @@
 import { MSG_SAVED_LOCAL, MSG_DELETE, dayIso, dayNoon, dayToday, readNum } from '../../core/util.js';
 import { runSave, idEq } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, dragDef, payMethodsHTML, methodIcon, esc, lookupDragApply, lookupList, toast,
+import { ask, payMethodsHTML, methodIcon, esc, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
-import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, METHOD_DEFAULT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
+import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
          MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
-         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_DEFAULT } from '../constants.js';
+         MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_LIST } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
 import { stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { catSegHTML } from './slide.js';
@@ -94,8 +94,6 @@ function monthScreenHTML() {
 
 // ── שני תהליכי הרישום ──
 // אין לקרוא שדה מה-DOM אחרי מעבר מסך — האלמנט כבר אינו שם; הטיוטה מחזיקה את הערך.
-dragDef('method', lookupDragApply);
-dragDef('source', lookupDragApply);
 
 // הפירוטים הנרשמים ביותר בסוג הזה — הכנסה וצדקה הם שני אוצרות מילים, ורשימה מעורבת מציעה את מה שאינו שייך.
 // חמישה בפתיחה, ו«עוד אפשרויות» — עד שלושים; ההקלדה מסננת ברכיב המשותף.
@@ -194,7 +192,7 @@ function flowReopen() { stepsOpen(recOf(view.draft), view.draft, 'sum'); }
 
 // רשת האמצעים — ברישום ובעריכה
 function entryMethodsHTML(target, cur, inc) {
-  return payMethodsHTML({ target: target, cur: cur, extra: inc ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), ico: function (l) { return icon(methodIcon(l)); } });
+  return payMethodsHTML({ target: target, cur: cur, extra: inc ? [] : SRC_LIST, ico: function (l) { return icon(methodIcon(l)); } });
 }
 function deductChkHTML(id, on) {
   return '<label class="fld chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') +

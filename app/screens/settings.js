@@ -4,14 +4,12 @@ import { idEq, newClientId } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
 import { dragDef, dragOrder, esc, uiNoDialog } from '../../core/ui.js';
 import { hebYearLabelFull } from '../../core/hebrew.js';
-import { EPS, METHOD_DEFAULT, MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NO_ORDERS,
-         MSG_ORDERS_TITLE, MSG_ORDER_DAY, MSG_ORDER_FROM, MSG_ORDER_FROM_NOW, MSG_ORDER_NEW, MSG_SETTINGS_TITLE,
-         MSG_WAY_INCOME, MSG_WAY_LABEL, MSG_WAY_NEW, MSG_WAY_TZEDAKAH,
-         SRC_DEFAULT } from '../constants.js';
-import { shell, view } from '../state.js';
+import { EPS, MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NO_ORDERS,
+         MSG_ORDERS_TITLE, MSG_ORDER_DAY, MSG_ORDER_FROM, MSG_ORDER_FROM_NOW, MSG_ORDER_NEW, MSG_SETTINGS_TITLE } from '../constants.js';
+import { shell } from '../state.js';
 import { icon } from '../icons.js';
 import { gauthCardHTML } from '../../core/gauth.js';
-import { footHTML, kKill, kLive, kQ, kSortMonthKeys, kSortYears, localPut, lookupRows, money,
+import { footHTML, kKill, kLive, kQ, kSortMonthKeys, kSortYears, localPut, money,
          monthByKey, monthTitle, monthsSorted, nextMonthOf, nowMonthKey, ordersLive, pledgeOfYear,
          prevMonthOf, pushSoon, tabHeadHTML, gmOf, gmShift, gmLabel } from '../domain.js';
 
@@ -46,28 +44,6 @@ dragDef('order', function (list, kind) {
   });
   if (changed) { pushSoon(); shell.kRender(); }
 });
-
-function lookupCardHTML(kind, title, dflt) {
-  var open = view.lookOpen === kind;
-  var rows = open ? lookupRows(kind) : [];
-  var labels = open && !rows.length ? dflt : null;
-  return '<div class="card"><h2 class="fold" data-act="look-toggle" data-id="' + esc(kind) + '">' +
-    esc(title) + '<span class="st">' + icon(open ? 'up' : 'down') + '</span></h2>' +
-    (!open ? '' :
-      '<ul class="det drag">' +
-      (labels ? labels.map(function (x) {
-        return '<li><span class="det-ic">' + icon('other') + '</span>' +
-               '<span class="nm">' + esc(x) + '</span></li>';
-      }).join('')
-      : rows.map(function (r) {
-        return '<li data-act="look-edit" data-drag="' + esc(kind) + '" data-id="' + esc(r.client_id) + '">' +
-               '<span class="grip" data-grip aria-hidden="true">⠿</span>' +
-               '<span class="nm">' + esc(r.label) + '</span></li>';
-      }).join('')) + '</ul>' +
-      '<button class="btn ghost card-add" data-act="look-add" data-id="' + esc(kind) + '">' +
-      esc(MSG_WAY_NEW) + '</button>') +
-    '</div>';
-}
 
 // ── הוראות קבע — עריכה פותחת גרסה ──
 // התוקף בחודשים לועזיים, כמו החיוב בבנק. עריכה חלה מחודש התוקף שבטופס והלאה: הישנה מקבלת תוקף עד החודש שלפניו,
@@ -184,26 +160,6 @@ function orderValid(p) {
 
 // ── ההגדרות ──
 // השנים נגזרות מהשרשרת ומהשורות הקיימות — רשימת שנים מוקלדת נגמרת.
-function lookupById(id) {
-  var l = kLive(MIRROR.k_lookups), i;
-  for (i = 0; i < l.length; i++) if (idEq(l[i].client_id, id)) return l[i];
-  return null;
-}
-
-function lookupFormHTML(r) {
-  return '<div data-ks><div class="fld"><label for="l-label">' +
-    esc(MSG_WAY_LABEL) + '</label>' +
-    '<input id="l-label" type="text" autocomplete="off" value="' +
-    esc(r ? r.label : '') + '"></div></div>';
-}
-
-// כפתור אחד לשני המסלולים — שני ליטרלים הם שני מקומות שבהם data-ksave יכול להישמט.
-function lookupFootHTML(r, kind) {
-  return '<button class="btn ghost" data-act="modal-close">ביטול</button>' +
-    '<button class="btn" data-act="look-save" data-id="' + esc(r ? r.client_id : '') +
-    '" data-k="' + esc(kind) + '" data-ksave>' + icon('save') + 'שמירה</button>';
-}
-
 function pledgeYears() {
   var seen = {}, out = [], ms = monthsSorted(true), l = kLive(MIRROR.k_pledges), i;
   for (i = 0; i < ms.length; i++) seen[ms[i].year] = true;
@@ -229,12 +185,9 @@ function settingsScreenHTML() {
   return tabHeadHTML(MSG_SETTINGS_TITLE) +
     pledgeCardHTML() +
     ordersCardHTML() +
-    // אין לאחד את שני אוצרות המילים לרשימה אחת — רשימה מעורבת מציעה בהכנסה את מה ששייך לצדקה.
-    lookupCardHTML('method', MSG_WAY_INCOME, METHOD_DEFAULT) +
-    lookupCardHTML('source', MSG_WAY_TZEDAKAH, SRC_DEFAULT) +
     gauthCardHTML() + // החשבון — בתחתית: המשתמש, «משתמשים» למנהל, התראות ויציאה
     footHTML();
 }
 
-export { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
+export { orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML };

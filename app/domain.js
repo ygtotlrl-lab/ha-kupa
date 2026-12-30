@@ -202,11 +202,6 @@ function kSortPledges(list) {
   return list.slice().sort(function (a, b) { return a.pledge_heb_year - b.pledge_heb_year; });
 }
 
-// לפי הסדר שנגרר בהגדרות.
-function kSortLookups(list) {
-  return list.slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
-}
-
 // הנפוץ ראשון, ובשוויון — א״ב.
 function kSortDescriptions(list, counts) {
   return list.slice().sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
@@ -631,15 +626,11 @@ function tabHeadHTML(lab) {
          esc(lab) + '</span></span></div>';
 }
 
-function lookupRows(kind) {
-  return kSortLookups(kLive(MIRROR.k_lookups).filter(function (r) { return r.kind === kind; }));
-}
 
 export { assetIcon, chainOf, compCardHTML, compPct,
          detailRowHTML, footHTML, kHeb, kIncome, kKill, kLive,
-         kPendKey, kPendKeyOf, kQ, kSortDescriptions, kSortEntries, kSortLookups,
-         kSortMonthKeys, kSortPledges, kSortYears, kStripRows, kSyncNow, kSyncPull,
-         kTableMeta, localPut, lookupRows, money, monthByKey, monthGreg, monthKeyOf,
+         kPendKey, kPendKeyOf, kQ, kSortDescriptions, kSortEntries, kSortMonthKeys, kSortPledges, kSortYears, kStripRows, kSyncNow, kSyncPull,
+         kTableMeta, localPut, money, monthByKey, monthGreg, monthKeyOf,
          monthRows, monthTitle, monthsSorted, nextMonthOf, nowMonthKey, orderById,
          ordersLive, pledgeOfYear, prevMonthOf, pushSoon, signed, soEnsureThroughNow, gmOf, gmShift, gmLabel,
          splitHTML, kTzedakah, tabHeadHTML, proofDue, proofMark, proofOf, proofPending, proofValid };

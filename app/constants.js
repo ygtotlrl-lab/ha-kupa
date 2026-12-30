@@ -80,21 +80,9 @@ var MSG_ORDER_NEW = 'הוראת קבע חדשה';
 
 var MSG_ORDER_FROM = 'חודש תחילת פעילות';
 
-var MSG_WAY_INCOME = 'אופני הכנסה';
-
-var MSG_WAY_TZEDAKAH = 'אופני צדקה';
-
-var MSG_WAY_NEW = 'אופן חדש';
-
-var MSG_WAY_LABEL = 'שם האופן';
-
-var MSG_NEED_LABEL = 'נא למלא שם לאופן';
-
 var MSG_NO_ORDERS = 'עוד לא נרשמה הוראת קבע';
 
 var MSG_ARCH_EMPTY = 'אין כאן עדיין כלום';
-
-var MSG_WAY_DUP = 'אופן בשם הזה כבר קיים';
 
 var MSG_PLEDGE_EDIT = 'יעד הפלעדזש · ';
 
@@ -107,7 +95,7 @@ var MSG_ORDER_FROM_NOW = 'תחילת ההוראה';
 var KV_TABLE = 'k_settings';
 
 var PUSH_TABLES = ['k_pledges', 'k_standing_orders',
-                   'k_so_instances', 'k_entries', 'k_lookups', 'k_proofs', KV_TABLE];
+                   'k_so_instances', 'k_entries', 'k_proofs', KV_TABLE];
 
 // ── מטא-הטבלאות ──
 // שם, מפתח ועמודת התנגשות במקום אחד — שם שנכתב פעמיים מתפצל ביום שאחד האתרים נערך.
@@ -116,7 +104,6 @@ var TABLES = [
   { t: 'k_standing_orders', key: 'client_id' },
   { t: 'k_so_instances',   key: 'client_id' },
   { t: 'k_entries',        key: 'client_id' },
-  { t: 'k_lookups',        key: 'client_id' },
   { t: 'k_proofs',         key: 'client_id' },
   { t: KV_TABLE,           key: 'key' }
 ];
@@ -128,9 +115,8 @@ var K_CAT_SELF = 'אישי';
 // תשרי תשפ״ז הוא החודש שממנו האפליקציה מנהלת, ואין רשומות שקודמות לו.
 var ARCH_FIRST = '5787-01';
 
-var SRC_DEFAULT = ['דיירקט מענדי', 'דיירקט חני', 'אחר'];
-
-var METHOD_DEFAULT = [];
+// האמצעים שמיוחדים לצדקה — תחת «בדרך אחרת»
+var SRC_LIST = ['דיירקט מענדי', 'דיירקט חני', 'אחר'];
 
 var CAT_LIST = ['לאחרים', K_CAT_SELF];
 
@@ -151,13 +137,11 @@ var MSG_NEW_INCOME = 'הוספת הכנסה';
 var MSG_NEW_TZEDAKAH = 'הוספת צדקה';
 var MSG_ADD_TZEDAKAH = 'צדקה';
 var MSG_PICK_METHOD = 'נא לבחור אמצעי תשלום';
-export { MSG_PICK_METHOD, MSG_NEW, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, MSG_ADD_TZEDAKAH, ARCH_FIRST, CAT_LIST, EPS, GREG_MONTHS, KV_TABLE, K_CAT_SELF, METHOD_DEFAULT,
-         MSG_ADD_INCOME, MSG_ARCH_EMPTY, MSG_CLOSER,
+export { MSG_PICK_METHOD, MSG_NEW, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, MSG_ADD_TZEDAKAH, ARCH_FIRST, CAT_LIST, EPS, GREG_MONTHS, KV_TABLE, K_CAT_SELF, MSG_ADD_INCOME, MSG_ARCH_EMPTY, MSG_CLOSER,
          MSG_DEDUCT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE, MSG_EDIT, MSG_EMPTY_PRE, MSG_LEFT_SUM,
-         MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NEED_LABEL, MSG_NO_ORDERS,
+         MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NO_ORDERS,
          MSG_OPENER, MSG_ORDERS_TITLE, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_ORDER_DAY, MSG_ORDER_FROM, MSG_ORDER_FROM_NOW, MSG_ORDER_NEW, MSG_PART_CARRY,
          MSG_PART_MONTH, MSG_PLEDGE_EDIT, MSG_SETTINGS_TITLE, MSG_SLIDE_KUPA,
          MSG_SLIDE_WALLET, MSG_STATS_EMPTY, MSG_STATS_TITLE, MSG_SUM_INCOME, MSG_SUM_OTHERS, MSG_SUM_SELF,
-         MSG_SUM_TZEDAKAH, MSG_TZ_BLESS, MSG_UNDO, MSG_WAY_DUP, MSG_WAY_INCOME,
-         MSG_WAY_LABEL, MSG_WAY_NEW, MSG_WAY_TZEDAKAH, PUSH_TABLES, SRC_DEFAULT,
+         MSG_SUM_TZEDAKAH, MSG_TZ_BLESS, MSG_UNDO, PUSH_TABLES, SRC_LIST,
          SUPABASE_ANON_KEY, SUPABASE_URL, TABLES, TABS, TAB_FAB_AT };

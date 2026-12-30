@@ -1,6 +1,5 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
-import { MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
-         netTimeout } from '../core/util.js';
+import { MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, netTimeout } from '../core/util.js';
 import { eraKeys, idEq, newClientId, pendCount, runSave, sbWatch } from '../core/sync.js';
 
 import { lsOpen } from '../core/storage.js';
@@ -9,18 +8,17 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
-         dragUp, esc, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
+         dragUp, esc, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
-         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_LABEL,
-         MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
-         SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
+import { CAT_LIST, KV_TABLE, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
+         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, PUSH_TABLES,
+         SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
 import { STEPS_ACTIONS } from '../core/steps.js';
 import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
-         kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
+         kSyncPull, kTableMeta, localPut, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
          soEnsureThroughNow } from './domain.js';
 import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
@@ -28,7 +26,7 @@ import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
 import { DATEPAIR_ACTIONS } from '../core/datepair.js';
 import { entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
-import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
+import { orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
 import { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
 
@@ -41,7 +39,6 @@ appConfigure({
   get GAUTH_CFG() { return GAUTH_CFG; },
   get NOTIFY_CFG() { return NOTIFY_CFG; },
   get ERA_CFG() { return ERA_CFG; },
-  get LOOKUP_CFG() { return LOOKUP_CFG; },
   get LS_CFG() { return LS_CFG; },
   get MIRROR_CFG() { return MIRROR_CFG; },
   get PEND_CFG() { return PEND_CFG; },
@@ -60,14 +57,6 @@ var GAUTH_CFG = {
 var NOTIFY_CFG = {
   auth: async function () { return { headers: await gauthHeaders() }; },
   user: function () { return gauthUser(); }
-};
-
-// הרשימות לסידור — השורות והכתיבה של הקופה, והזריעה והסידור בליבה.
-var LOOKUP_CFG = {
-  rows:   function (kind) { return lookupRows(kind); },
-  put:    function (row) { localPut('k_lookups', row); },
-  after:  function () { pushSoon(); },
-  render: function () { shell.kRender(); }
 };
 
 var MIRROR_CFG = {
@@ -340,43 +329,6 @@ var DOM_ACTIONS = {
   'arch-year': function (el) {
     view.archYear = view.archYear === el.dataset.id ? null : el.dataset.id;
     kRender();
-  },
-  'look-toggle': function (el) {
-    var k = el.dataset.id;
-    view.lookOpen = view.lookOpen === k ? null : k;
-    if (view.lookOpen) lookupSeed(k, k === 'source' ? SRC_DEFAULT : METHOD_DEFAULT);
-    kRender();
-  },
-  'look-add': function (el) {
-    var k = el.dataset.id;
-    openModal(MSG_WAY_NEW, lookupFormHTML(null), lookupFootHTML(null, k));
-  },
-  'look-edit': function (el) {
-    var r = lookupById(el.dataset.id);
-    if (!r) { uiNoDialog('look-edit', el.dataset.id); return; }
-    openModal(MSG_EDIT + ' · ' + r.label, lookupFormHTML(r), lookupFootHTML(r, r.kind));
-  },
-  'look-save': function (el) {
-    var inp = kQ('#l-label');
-    if (!inp) { uiNoDialog('look-save', 'l-label'); return; }
-    var txt = inp.value.trim(), id = el.dataset.id, kind = el.dataset.k;
-    if (!txt) { toast(MSG_NEED_LABEL, 4000, 'warn'); return; }
-    // השורה שנערכת מוחרגת מהבדיקה — אחרת היא מתנגשת בעצמה.
-    var others = lookupRows(kind).filter(function (x) { return !idEq(x.client_id, id); })
-      .map(function (x) { return x.label; });
-    if (uniqHas(others, txt)) { toast(MSG_WAY_DUP, 4000, 'warn'); return; }
-    return runSave(function () {
-      var r = id ? lookupById(id) : null;
-      if (r) { r.label = txt; }
-      else r = { client_id: newClientId(), kind: kind, label: txt,
-                 sort: lookupRows(kind).length + 1, deleted: false };
-      r.updated_at = Date.now();
-      localPut('k_lookups', r);
-      pushSoon();
-      closeModal();
-      kRender();
-      return Promise.resolve();
-    }, MSG_SAVED_LOCAL);
   },
   'done-close': function () { view.screen = 'month'; view.flow = null; kRender(); },
   'sw-apply': function (el) { swApply(el); },
