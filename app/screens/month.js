@@ -5,11 +5,11 @@ import { MIRROR } from '../../core/mirror.js';
 import { ask, payMethodsHTML, methodIcon, esc, toast,
          uiNoDialog } from '../../core/ui.js';
 import { hebDayLabel, hebIsLeap, hebMonthNames, hebToGreg, hebYearInfo, hebYearLabelFull } from '../../core/hebrew.js';
-import { CAT_LIST, MSG_PICK_METHOD, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
-         MSG_EMPTY_PRE, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
+import { CAT_LIST, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, EPS, GREG_MONTHS, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE,
+         MSG_EMPTY_PRE, MSG_ORDERS_TITLE, MSG_SUM_INCOME,
          MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_SUM_TZEDAKAH, MSG_UNDO, SRC_LIST } from '../constants.js';
 import { datePairHTML } from '../../core/datepair.js';
-import { stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { STEP_ERR, stepsDates, stepsEdit, stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { catSegHTML } from './slide.js';
 import { shell, view } from '../state.js';
 import { icon } from '../icons.js';
@@ -129,7 +129,7 @@ var ST_DESC = {
   },
   wire: function (el, d) { kQ('#f-desc').addEventListener('input', function () { kQ('#f-desc-list').innerHTML = descListHTML(d, this.value.trim()); }); },
   read: function (d) { d.description = kQ('#f-desc').value.trim(); },
-  check: function (d) { if (d.description) return true; stepsBad(MSG_NEED_DESC, 'f-desc'); return false; },
+  check: function (d) { if (d.description) return true; stepsBad(STEP_ERR.fld('פירוט'), 'f-desc'); return false; },
   pick: function (d, id) { d.description = id; },
   chip: function (d) { return d.description; },
   sum: function (d) { return [['פירוט', d.description]]; }
@@ -142,7 +142,7 @@ var ST_METHOD = {
       entryMethodsHTML('f-method', d.method, isInc(d));
   },
   read: function (d) { d.method = kQ('#f-method').value; },
-  check: function (d) { if (d.method) return true; stepsBad(MSG_PICK_METHOD); return false; },
+  check: function (d) { if (d.method) return true; stepsBad(STEP_ERR.pick('אמצעי תשלום')); return false; },
   chip: function (d) { return d.method; },
   sum: function (d) { return [['אמצעי תשלום', d.method]]; }
 };
@@ -161,7 +161,7 @@ var ST_MORE = {
   // בהכנסה מותר סכום שלילי — הוא ניכוי הוצאה; בצדקה הוא חייב להיות גדול מאפס.
   check: function (d) {
     if (d.amount !== null && (isInc(d) ? Math.abs(d.amount) : d.amount) > EPS) return true;
-    stepsBad(MSG_NEED_AMOUNT, 'f-amount'); return false;
+    stepsBad(STEP_ERR.amt, 'f-amount'); return false;
   },
   chip: function (d) { return amtText(d.amount); },
   sum: function (d) { return [['כמה', amtText(d.amount)], ['מתי', stepsDay(d.entry_date) + ' · ' + hebText(d.entry_date)]]; }
