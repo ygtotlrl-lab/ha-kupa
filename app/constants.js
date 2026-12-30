@@ -130,7 +130,7 @@ var ARCH_FIRST = '5787-01';
 
 var SRC_DEFAULT = ['דיירקט מענדי', 'דיירקט חני', 'אחר'];
 
-var METHOD_DEFAULT = ['העברה בנקאית', 'צ׳ק', 'ביט ופייבוקס', 'מזומן'];
+var METHOD_DEFAULT = [];
 
 var CAT_LIST = ['לאחרים', K_CAT_SELF];
 
