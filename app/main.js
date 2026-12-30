@@ -140,11 +140,11 @@ function saveRefresh() { kRender(); }
 document.title = self.APP.name;
 
 // ── הסרגל ──
-// הפלוס — באמצע הסרגל (TAB_FAB_AT), עיגול שעולה מעליו; רישום חדש מכל לשונית, והתנועה בתאריך של היום
+// הפלוס — באמצע הסרגל (TAB_FAB_AT), עיגול שעולה מעליו; תנועה חדשה מכל לשונית, והתנועה בתאריך של היום
 // במחשב (מ-1200px) הסרגל בראש המסך: שם האפליקציה · הלשוניות · «הוספה»; בטלפון ובטאבלט — בתחתית, והפלוס באמצעו
 function tabbarHTML() {
   return '<div class="in"><span class="tb-brand">' + esc(self.APP.name) + '</span><div class="tb-tabs">' + TABS.map(function (t, i) {
-    return (i === TAB_FAB_AT ? '<span class="tab-fab-slot"><button class="tab-fab" data-act="add-open" aria-label="רישום חדש">' + icon('plus') + '</button></span>' : '') +
+    return (i === TAB_FAB_AT ? '<span class="tab-fab-slot"><button class="tab-fab" data-act="add-open" aria-label="תנועה חדשה">' + icon('plus') + '</button></span>' : '') +
            '<button class="tab-btn' + (view.screen === t.k ? ' on' : '') +
            '" data-act="tab-go" data-id="' + esc(t.k) + '">' +
            '<span class="ti">' + icon(t.ic) + '</span><span class="tl">' + esc(t.lab) + '</span></button>';

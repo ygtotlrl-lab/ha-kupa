@@ -123,7 +123,7 @@ var CAT_LIST = ['לאחרים', K_CAT_SELF];
 // מפתח שאין לו מסך — הלחיצה עוברת והמסך אינו מתחלף.
 var MSG_STATS_TITLE = 'סטטיסטיקות';
 var MSG_STATS_EMPTY = 'עוד אין נתונים לסטטיסטיקה';
-// הסדר בסרגל: בית · סטטיסטיקות · ＋ (באמצע, רישום חדש) · ארכיון · הגדרות — הפלוס נכנס אחרי שתי הראשונות
+// הסדר בסרגל: בית · סטטיסטיקות · ＋ (באמצע, תנועה חדשה) · ארכיון · הגדרות — הפלוס נכנס אחרי שתי הראשונות
 var TABS = [
   { k: 'month',    lab: 'בית',    ic: 'home' },
   { k: 'stats',    lab: MSG_STATS_TITLE, ic: 'stats' },
@@ -132,7 +132,7 @@ var TABS = [
 ];
 var TAB_FAB_AT = 2;
 
-var MSG_NEW = 'רישום חדש';
+var MSG_NEW = 'תנועה חדשה';
 var MSG_NEW_INCOME = 'הוספת הכנסה';
 var MSG_NEW_TZEDAKAH = 'הוספת צדקה';
 var MSG_ADD_TZEDAKAH = 'צדקה';
