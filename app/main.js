@@ -1,5 +1,5 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
-import { MSG_DELETE, MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
+import { MSG_SAVED_LOCAL, appConfigure, getDeviceId, readNum, uniqHas,
          netTimeout } from '../core/util.js';
 import { eraKeys, idEq, newClientId, pendCount, runSave, sbWatch } from '../core/sync.js';
 
@@ -9,28 +9,28 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, ask, closeAsk, closeModal, dragCancel, dragDown, dragMove,
-         dragUp, esc, lookupList, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
+         dragUp, esc, lookupSeed, methodPick, modalDismiss, openModal, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
-import { CAT_LIST, EPS, KV_TABLE, METHOD_DEFAULT,
-         MSG_EDIT, MSG_NEED_AMOUNT, MSG_NEED_DESC, MSG_NEED_LABEL,
+import { CAT_LIST, KV_TABLE, METHOD_DEFAULT, MSG_ADD_INCOME, MSG_ADD_TZEDAKAH,
+         MSG_EDIT, MSG_NEW, MSG_NEED_AMOUNT, MSG_NEED_LABEL,
          MSG_ORDER_NEW, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_PLEDGE_EDIT, MSG_WAY_DUP, MSG_WAY_NEW, PUSH_TABLES,
          SRC_DEFAULT, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, TAB_FAB_AT } from './constants.js';
 import { S, shell, view } from './state.js';
 import { icon } from './icons.js';
 import { STEPS_ACTIONS } from '../core/steps.js';
-import { kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
+import { assetIcon, kLive, kPendKey, kPendKeyOf, kQ, kStripRows, kSyncNow,
          kSyncPull, kTableMeta, localPut, lookupRows, monthByKey, nextMonthOf, proofMark,
          nowMonthKey, orderById, pledgeOfYear, prevMonthOf, pushSoon,
          soEnsureThroughNow } from './domain.js';
 import { archiveScreenHTML, proofAlertOpen } from './screens/archive.js';
 import { statsScreenHTML } from './screens/stats.js';
 import { doneScreenHTML } from './screens/done.js';
-import { DATEPAIR_ACTIONS, datePairHTML } from '../core/datepair.js';
-import { deductAmount, deductChkHTML, entryById, entryDelete, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
+import { DATEPAIR_ACTIONS } from '../core/datepair.js';
+import { entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML } from './screens/month.js';
 import { lookupById, lookupFootHTML, lookupFormHTML, orderFormHTML, orderNewVersion, orderStop,
          orderRead, orderValid, settingsScreenHTML } from './screens/settings.js';
-import { coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
+import { coinCat, coinDown, coinMove, coinUp, coinWire, slideScreenHTML } from './screens/slide.js';
 
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
@@ -185,17 +185,6 @@ function kRender() {
   shellBare(false);
 }
 
-// ערך שירד מהרשימה בהגדרות נשאר אפשרות בעורך, ותנועה בלי ערך מקבלת אפשרות ריקה —
-// בלעדיהם הבחירה הראשונה הייתה נבחרת, והשמירה דורסת את הקיים בשקט.
-function entrySelectHTML(id, label, list, cur) {
-  var opts = list.indexOf(cur || '') < 0 ? [cur || ''].concat(list) : list;
-  return '<div class="fld"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '">' +
-    opts.map(function (x) {
-      return '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' +
-             esc(x) + '</option>';
-    }).join('') + '</select></div>';
-}
-
 // ── מפת הפעולות ──
 // מטפל שממתין לכתיבה מחזיר את ההבטחה — הניתוב מנטרל את הכפתור עד שהסתיימה.
 var DOM_ACTIONS = {
@@ -206,7 +195,13 @@ var DOM_ACTIONS = {
     w.dataset.tab = view.detTab;
     w.querySelectorAll('.det-seg button').forEach(function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   },
-  'add-open': function () { flowStart(); },
+  // כפתורים ולא חלון שאלה — חלון השאלה נותן «ביטול» לצד השני, ומי שלוחץ אינו יודע שבחר הכנסה
+  'add-open': function () {
+    openModal(MSG_NEW, '<div class="pick">' + [['income', 'asset-wallet', MSG_ADD_INCOME], ['tzedakah', 'asset-kupa', MSG_ADD_TZEDAKAH]].map(function (x) {
+      return '<button type="button" class="pk" data-act="add-pick" data-id="' + x[0] + '"><span class="pi">' + assetIcon(x[1]) + '</span>' + esc(x[2]) + '</button>';
+    }).join('') + '</div>', '');
+  },
+  'add-pick': function (el) { var t = el.dataset.id; closeModal(); flowStart(t); },
   'month-prev': function () {
     var p = prevMonthOf(view.monthKey);
     if (p) { view.monthKey = p.key; view.screen = 'month'; kRender(); }
@@ -235,6 +230,7 @@ var DOM_ACTIONS = {
     if (m) { view.monthKey = m.key; view.screen = 'month'; kRender(); }
   },
   // ממסך המטבע — חזרה לאישור
+  'coin-cat': function (el) { coinCat(el); },
   'flow-back': function () { view.screen = 'month'; kRender(); flowReopen(); },
   'method-pick': function (el) { methodPick(el); },
   // הרקע ו-Escape עונים «לא», והכפתורים הם המסלול היחיד שעונה «כן».
@@ -244,55 +240,7 @@ var DOM_ACTIONS = {
   'alert-close':         function (el) { alertClose(el); },
   // לחיצה על תנועה פותחת עורך ולא מוחקת — מסלול שמחיקתו היא הלחיצה היחידה מוחק על טעות.
   // העורך מציג כל שדה שהרישום קובע — שדה שאינו בעורך אינו נראה בשום מקום, ותיקונו היה מחיקה ורישום מחדש.
-  'entry-menu': function (el) {
-    var r = entryById(el.dataset.id);
-    if (!r) { uiNoDialog('entry-menu', el.dataset.id); return; }
-    openModal(MSG_EDIT + ' · ' + r.description,
-      '<div data-ks>' +
-      '<div class="fld"><label for="e-amt">סכום</label>' +
-      '<input id="e-amt" data-amt type="text" inputmode="decimal" autocomplete="off" value="' +
-      esc(Math.abs(+r.amount || 0)) + '"></div>' +
-      (r.type === 'income' ? deductChkHTML('e-deduct', +r.amount < 0) : '') +
-      '<div class="fld"><label for="e-desc">פירוט</label>' +
-      '<input id="e-desc" type="text" autocomplete="off" value="' +
-      esc(r.description || '') + '"></div>' +
-      datePairHTML('e', r.entry_date) +
-      entrySelectHTML('e-method', 'אופן', r.type === 'income'
-        ? lookupList('method', METHOD_DEFAULT) : lookupList('source', SRC_DEFAULT), r.method) +
-      (r.type === 'income' ? '' : entrySelectHTML('e-cat', 'קטגוריה', CAT_LIST, r.category)) +
-      '</div>',
-      '<button class="btn ghost" data-act="modal-close">ביטול</button>' +
-      '<button class="btn ghost" data-act="entry-del" data-id="' + esc(r.client_id) +
-      '">' + esc(MSG_DELETE) + '</button>' +
-      '<button class="btn" data-act="entry-save" data-id="' + esc(r.client_id) +
-      '" data-ksave>' + icon('save') + 'שמירה</button>');
-  },
-  'entry-save': function (el) {
-    var a = kQ('#e-amt'), ds = kQ('#e-desc'), dt = kQ('#e-date');
-    if (!a || !ds || !dt) { uiNoDialog('entry-save', 'e-amt'); return; }
-    var r = entryById(el.dataset.id);
-    if (!r) { uiNoDialog('entry-save', el.dataset.id); return; }
-    var v = readNum(a, null), txt = ds.value.trim(), day = dt.value;
-    if (r.type === 'income') v = deductAmount(v, kQ('#e-deduct'));
-    if (v === null || (r.type !== 'income' && v <= EPS) || Math.abs(v) <= EPS) {
-      toast(MSG_NEED_AMOUNT, 4000, 'warn'); return;
-    }
-    if (!txt) { toast(MSG_NEED_DESC, 4000, 'warn'); return; }
-    var me = kQ('#e-method'), ca = kQ('#e-cat');
-    return runSave(function () {
-      r.amount = v; r.description = txt;
-      if (day) r.entry_date = day;
-      if (me) r.method = me.value;
-      if (ca) r.category = ca.value;
-      r.updated_at = Date.now();
-      localPut('k_entries', r);
-      pushSoon();
-      closeModal();
-      kRender();
-      return Promise.resolve();
-    }, MSG_SAVED_LOCAL);
-  },
-  'entry-del': function (el) { return entryDelete(el.dataset.id); },
+  'entry-menu': function (el) { entryEdit(el.dataset.id); },
   'entry-undo': function () { entryUndo(); },
   'order-add': function () {
     openModal(MSG_ORDER_NEW, orderFormHTML(null),

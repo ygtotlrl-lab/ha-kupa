@@ -30,7 +30,6 @@ var MSG_SLIDE_KUPA = 'החלק את המטבע לקופה';
 
 var MSG_SLIDE_WALLET = 'החלק את המטבע לארנק';
 
-var MSG_SLIDE_SUB = 'לאישור הפעולה';
 
 var MSG_DEL_PRE = 'למחוק את «';
 
@@ -62,7 +61,6 @@ var MSG_ADD_INCOME = 'הכנסה';
 var MSG_DEDUCT = 'ניכוי';
 var MSG_DEDUCT_CHK = 'ניכוי הוצאה';
 
-var MSG_ADD_TZEDAKAH = 'צדקה';
 
 var MSG_ORDERS_TITLE = 'הוראות קבע';
 var MSG_SEC_INCOME = 'הכנסות';
@@ -130,9 +128,9 @@ var K_CAT_SELF = 'אישי';
 // תשרי תשפ״ז הוא החודש שממנו האפליקציה מנהלת, ואין רשומות שקודמות לו.
 var ARCH_FIRST = '5787-01';
 
-var SRC_DEFAULT = ['מזומן', 'ביט', 'אשראי מענדי', 'אשראי חני', 'העברה', 'אחר'];
+var SRC_DEFAULT = ['דיירקט מענדי', 'דיירקט חני', 'אחר'];
 
-var METHOD_DEFAULT = ['העברה ישירה', 'ביט ופייבוקס', 'מזומן', 'צ׳קים'];
+var METHOD_DEFAULT = [];
 
 var CAT_LIST = ['לאחרים', K_CAT_SELF];
 
@@ -148,13 +146,18 @@ var TABS = [
 ];
 var TAB_FAB_AT = 2;
 
-export { ARCH_FIRST, CAT_LIST, EPS, GREG_MONTHS, KV_TABLE, K_CAT_SELF, METHOD_DEFAULT,
-         MSG_ADD_INCOME, MSG_ADD_TZEDAKAH, MSG_ARCH_EMPTY, MSG_CLOSER,
+var MSG_NEW = 'רישום חדש';
+var MSG_NEW_INCOME = 'הוספת הכנסה';
+var MSG_NEW_TZEDAKAH = 'הוספת צדקה';
+var MSG_ADD_TZEDAKAH = 'צדקה';
+var MSG_PICK_METHOD = 'נא לבחור אמצעי תשלום';
+export { MSG_PICK_METHOD, MSG_NEW, MSG_NEW_INCOME, MSG_NEW_TZEDAKAH, MSG_ADD_TZEDAKAH, ARCH_FIRST, CAT_LIST, EPS, GREG_MONTHS, KV_TABLE, K_CAT_SELF, METHOD_DEFAULT,
+         MSG_ADD_INCOME, MSG_ARCH_EMPTY, MSG_CLOSER,
          MSG_DEDUCT, MSG_DEDUCT_CHK, MSG_DELETED, MSG_DEL_POST, MSG_DEL_PRE, MSG_EDIT, MSG_EMPTY_PRE, MSG_LEFT_SUM,
          MSG_NEED_AMOUNT, MSG_NEED_DAY, MSG_NEED_DESC, MSG_NEED_LABEL, MSG_NO_ORDERS,
          MSG_OPENER, MSG_ORDERS_TITLE, MSG_ORDER_STOP, MSG_ORDER_STOPPED, MSG_ORDER_STOP_Q, MSG_SEC_INCOME, MSG_SEC_TZEDAKAH, MSG_ORDER_DAY, MSG_ORDER_FROM, MSG_ORDER_FROM_NOW, MSG_ORDER_NEW, MSG_PART_CARRY,
          MSG_PART_MONTH, MSG_PLEDGE_EDIT, MSG_SETTINGS_TITLE, MSG_SLIDE_KUPA,
-         MSG_SLIDE_SUB, MSG_SLIDE_WALLET, MSG_STATS_EMPTY, MSG_STATS_TITLE, MSG_SUM_INCOME, MSG_SUM_OTHERS, MSG_SUM_SELF,
+         MSG_SLIDE_WALLET, MSG_STATS_EMPTY, MSG_STATS_TITLE, MSG_SUM_INCOME, MSG_SUM_OTHERS, MSG_SUM_SELF,
          MSG_SUM_TZEDAKAH, MSG_TZ_BLESS, MSG_UNDO, MSG_WAY_DUP, MSG_WAY_INCOME,
          MSG_WAY_LABEL, MSG_WAY_NEW, MSG_WAY_TZEDAKAH, PUSH_TABLES, SRC_DEFAULT,
          SUPABASE_ANON_KEY, SUPABASE_URL, TABLES, TABS, TAB_FAB_AT };

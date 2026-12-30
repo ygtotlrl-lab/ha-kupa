@@ -16,7 +16,7 @@ import { footHTML, kKill, kLive, kQ, kSortMonthKeys, kSortYears, localPut, looku
          prevMonthOf, pushSoon, tabHeadHTML, gmOf, gmShift, gmLabel } from '../domain.js';
 
 // הוראת קבע מחויבת באשראי או בהעברה בלבד — רשימת המקורות שבהגדרות היא של התנועות ולא של ההוראות.
-var ORDER_METHODS = ['אשראי', 'העברה'];
+var ORDER_METHODS = ['אשראי', 'העברה בנקאית'];
 
 // הכפתור בתוך הכרטיס — כפתור שנצמד לכרטיס הבא נקרא כשייך לו.
 function ordersCardHTML() {
