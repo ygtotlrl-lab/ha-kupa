@@ -143,7 +143,7 @@ var ST_MORE = {
   html: function (d) {
     return stepsField('כמה שולם?', '<input id="f-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="' + esc(d.amount === null ? '' : String(Math.abs(d.amount))) + '">') +
       // במקלדת המספרים אין מינוס — הסימון הוא שהופך את הסכום לניכוי.
-      (isInc(d) ? deductChkHTML('f-deduct', d.amount !== null && d.amount < 0) : '') + stepsDates(datePairHTML('f', d.entry_date));
+      (isInc(d) ? deductChkHTML('f-deduct', d.amount !== null && d.amount < 0) : '') + stepsDates(datePairHTML('f', d.entry_date, { short: true }));
   },
   read: function (d) {
     d.amount = readNum(kQ('#f-amount'), null);
