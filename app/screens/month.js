@@ -161,7 +161,6 @@ var ST_MORE = {
 function amtText(v) { return v < 0 ? '−' + money(-v) : money(v); }
 function hebText(iso) { var h = kHeb(iso); return h ? hebDayLabel(h.day) + ' ' + h.monthName : ''; }
 var REC = {
-  okLab: 'המשך לאישור',
   steps: function (d) {
     var inc = isInc(d);
     return [Object.assign({}, ST_DESC, { title: inc ? 'ממה ההכנסה?' : 'למי הצדקה?' }), ST_METHOD, Object.assign({}, ST_MORE, { title: inc ? 'פרטי ההכנסה' : 'פרטי הצדקה' })];
@@ -177,7 +176,7 @@ function lastCat(desc) {
   var l = kLive(MIRROR.k_entries).filter(function (r) { return r.type === 'tzedakah' && r.category && (r.description || '').trim() === desc; });
   return l.length ? l.reduce(function (a, b) { return b.updated_at > a.updated_at ? b : a; }).category : CAT_LIST[0];
 }
-function recOf(d) { return Object.assign({ title: isInc(d) ? MSG_NEW_INCOME : MSG_NEW_TZEDAKAH }, REC); }
+function recOf(d) { return Object.assign({ title: isInc(d) ? MSG_NEW_INCOME : MSG_NEW_TZEDAKAH, okLab: isInc(d) ? 'מאשר הכנסה' : 'מאשר צדקה' }, REC); }
 function flowStart(type) { var d = { type: type, amount: null, description: '', method: '', category: '', entry_date: dayToday() }; stepsOpen(recOf(d), d); }
 // חזרה ממסך המטבע — לאישור, והפרטים כמו שמולאו
 function flowReopen() { stepsOpen(recOf(view.draft), view.draft, 'sum'); }

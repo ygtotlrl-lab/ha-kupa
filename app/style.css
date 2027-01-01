@@ -344,7 +344,6 @@ main > .foot{margin-top:auto}
   .top3 .sumbox{grid-column:1 / -1}
 }
 @media (min-width:1200px){
-  main.wide{max-width:1480px}
   .top3{grid-template-columns:repeat(3,1fr);align-items:stretch}
   .top3 .sumbox{grid-column:auto;background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);
     padding:var(--sp-6);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
@@ -365,7 +364,7 @@ main > .foot{margin-top:auto}
   .tabbar{inset-block-start:0;inset-block-end:auto;height:76px;padding:0;border-radius:0;
     border-bottom:1px solid var(--card-line)}
   /* שלוש עמודות — השם · הלשוניות · «הוספה»: הלשוניות במרכז המסך, ורוחב הכפתור אינו מזיז אותן */
-  .tabbar .in{max-width:1480px;margin:0 auto;padding-inline:var(--sp-6);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .tabbar .in{padding-inline:var(--sp-7);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
   .tb-brand{justify-self:start}
   .tb-add{justify-self:end}
   .tb-brand{display:block;font-size:var(--fs-5);font-weight:700;color:var(--purple-6)}
@@ -386,7 +385,7 @@ main > .foot{margin-top:auto}
 @media (min-width:480px){:root{--col:440px}}
 @media (min-width:640px){:root{--col:560px}}
 @media (min-width:900px){:root{--col:720px}}
-@media (min-width:1200px){:root{--col:760px}}
+@media (min-width:1200px){:root{--col:1100px}}
 /* ── אייקונים ── */
 /* העובי נקבע כאן ולא ב-icon() — גוף הפונקציה אינו נערך לאפליקציה אחת. */
 .ico{width:1.15em;height:1.15em;flex:none;stroke-width:1.75}
