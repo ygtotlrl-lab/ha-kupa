@@ -151,6 +151,9 @@ function tabbarHTML() {
   }).join('') + '</div><button class="tb-add" data-act="add-open">' + icon('plus') + 'הוספה</button></div>';
 }
 
+// היציאה ממסך הסיום — הקונפטי יורד איתו, ואינו נופל על המסך הבא
+function doneOut() { var c = kQ('.conf'); if (c) c.remove(); view.screen = 'month'; view.flow = null; kRender(); }
+
 // ── הרינדור ──
 function kRender() {
   var root = kQ('#view');
@@ -330,7 +333,8 @@ var DOM_ACTIONS = {
     view.archYear = view.archYear === el.dataset.id ? null : el.dataset.id;
     kRender();
   },
-  'done-close': function () { view.screen = 'month'; view.flow = null; kRender(); },
+  'done-close': doneOut,
+  'done-again': function () { doneOut(); flowStart(view.draft.type); },
   'sw-apply': function (el) { swApply(el); },
   'sw-dismiss': function () { swHideUpdate(); }
 };

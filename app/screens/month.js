@@ -158,7 +158,7 @@ var ST_MORE = {
   chip: function (d) { return amtText(d.amount); },
   sum: function (d) { return [['כמה', amtText(d.amount)], ['מתי', stepsDay(d.entry_date) + ' · ' + hebText(d.entry_date)]]; }
 };
-function amtText(v) { return v < 0 ? '−' + money(-v) : money(v); }
+function amtText(v) { return v < 0 ? '\u200e−' + money(-v) : money(v); } // סימן הכיוון — בלעדיו המינוס נקרא מימין למספר
 function hebText(iso) { var h = kHeb(iso); return h ? hebDayLabel(h.day) + ' ' + h.monthName : ''; }
 var REC = {
   steps: function (d) {
@@ -264,4 +264,4 @@ function entryUndo() {
   shell.kRender();
 }
 
-export { entryById, entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML };
+export { amtText, entryById, entryEdit, entryUndo, flowReopen, flowStart, monthScreenHTML };
