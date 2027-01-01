@@ -4,8 +4,7 @@
 :root{
   /* נגזר מגובה סרגל הלשוניות ומהכפתור הצף שמעליו — טוסט נמוך מהם מוסתר מאחוריהם. */
   --toast-bottom:calc(var(--tabbar-h) + 86px);
-  /* המסך, סרגל הלשוניות ומסילת הכפתור הצף קוראים אותו, והוא מתרחב בכל נקודת שבירה. */
-  --col:390px;
+  /* */
   /* רכיב שמייצג את האפליקציה נגזר מ---brand ולא מדיו הטקסט; הדיו שעליו צמד הפוך ומתחלף איתו. */
   --brand:var(--brand-fill); --on-brand:#FFFFFF; --on-rasp:#FFFFFF;
 
@@ -84,7 +83,7 @@ input,select,textarea{font:inherit; color:inherit}
   padding:0 0 var(--sp-3)}
 .opener{color:var(--rasp-ink);font-size:var(--fs-2);letter-spacing:var(--ls-1);text-align:center;
   font-weight:500;padding:0}
-/* העמודה אינה נמרחת עד לקצה אך מתרחבת בכל נקודת שבירה — הרוחב נקרא מ---col.
+/* הרוחב — --col של הליבה: מתחתיו העמודה ממלאת את המסך, ומעליו היא במרכז.
    min-height של מלוא החלון דוחף את התחתית לתחתית המסך — מסך קצר היה משאיר אותה באמצע. */
 body{display:flex;flex-direction:column;min-height:100vh}
 /* סוף התוכן מרוחק מסרגל הלשוניות כראשו מהכותרת. */
@@ -377,15 +376,11 @@ main > .foot{margin-top:auto}
   .tb-add{display:flex;align-items:center;gap:var(--sp-3);border:0;cursor:pointer;font:inherit;font-size:var(--fs-3);font-weight:700;
     background:var(--rasp);color:var(--on-rasp);border-radius:var(--r-7);padding:var(--sp-4) var(--sp-7);min-height:44px}
   .tb-add svg{width:18px;height:18px}
-  main{padding-top:calc(76px + var(--sp-7));padding-bottom:var(--sp-7)}
+  main{padding:calc(76px + var(--sp-7)) var(--sp-7) var(--sp-7)}
 }
 /* ── נקודות שבירה ──
    נקודה שאין בה מה להשתנות מוצהרת בשמה ואינה מושמטת. 
-   360 — אין שינוי: הפריסה הבסיסית היא של הטלפון. */
-@media (min-width:480px){:root{--col:440px}}
-@media (min-width:640px){:root{--col:560px}}
-@media (min-width:900px){:root{--col:720px}}
-@media (min-width:1200px){:root{--col:1100px}}
+   360 · 480 — אין שינוי: הפריסה הבסיסית היא של הטלפון. */
 /* ── אייקונים ── */
 /* העובי נקבע כאן ולא ב-icon() — גוף הפונקציה אינו נערך לאפליקציה אחת. */
 .ico{width:1.15em;height:1.15em;flex:none;stroke-width:1.75}
