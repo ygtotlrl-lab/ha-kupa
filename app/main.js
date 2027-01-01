@@ -122,7 +122,7 @@ var PUSH_CFG = {
   rows:   function (t) { return MIRROR[t] || []; },
   key:    function (t, row) { return kPendKey(t, row); },
   send:   function (t, rows) {
-    return netTimeout(S.sb.from(t).upsert(rows, { onConflict: kTableMeta(t).key }));
+    return netTimeout(S.sb.from(t).upsert(rows, { onConflict: kTableMeta(t).key, defaultToNull: false }));
   },
   run:    function () { kSyncNow(); },
 };
